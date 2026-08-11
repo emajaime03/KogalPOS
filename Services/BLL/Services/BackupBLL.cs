@@ -1,4 +1,6 @@
+using Services.DAL.Contracts;
 using Services.DAL.Factories;
+using Services.DAL.Tools.Helpers;
 using Services.Domain;
 using Services.Domain.BLL;
 using Services.Facade;
@@ -6,7 +8,9 @@ using Services.Facade.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
+using System.Data.SqlClient;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 
 namespace Services.BLL.Services
@@ -82,7 +86,7 @@ namespace Services.BLL.Services
                     {
                         using (var context = ApplicationFactory.UnitOfWork.Create(connSetting.ConnectionString))
                         {
-                            context.Repositories.SystemRepository.Backup(fullPath);
+                            GenerarBackup(context.Repositories.SystemRepository, subFolder, fileName, fullPath);
                         }
 
                         backupsRealizados++;
@@ -122,70 +126,260 @@ namespace Services.BLL.Services
 
             return res;
         }
+
+        /// <summary>
+        /// El BACKUP lo escribe el motor con la cuenta de su servicio. Si esa cuenta llega a la
+        /// carpeta elegida por el usuario, se escribe derecho ahí. Si no —el caso habitual cuando
+        /// la carpeta está dentro del perfil del usuario o en OneDrive— el motor deja el archivo
+        /// en la carpeta intermedia y la aplicación lo mueve al destino final con sus permisos.
+        /// </summary>
+        private void GenerarBackup(ISystemRepository repositorio, string carpetaDestino, string nombreArchivo, string rutaFinal)
+        {
+            if (repositorio.MotorPuedeAccederCarpeta(carpetaDestino))
+            {
+                repositorio.Backup(rutaFinal);
+                return;
+            }
+
+            VerificarMotorLocal(repositorio, $"SQL Server no puede escribir en '{carpetaDestino}'");
+
+            string rutaIntermedia = Path.Combine(
+                CarpetaIntermediaBackup.Preparar(repositorio.ObtenerCuentaServicioMotor()),
+                nombreArchivo);
+
+            try
+            {
+                repositorio.Backup(rutaIntermedia);
+                File.Copy(rutaIntermedia, rutaFinal, true);
+            }
+            finally
+            {
+                CarpetaIntermediaBackup.Descartar(rutaIntermedia);
+            }
+        }
         #endregion
 
-        #region "RESTORE"
-        public ResBackupRestaurar RealizarRestore(ReqBackupRestaurar req, GlobalCliente sesion)
+        #region "INSPECCIÓN"
+        /// <summary>
+        /// Lee una carpeta de backup y resuelve, sin tocar nada, qué bases de datos se
+        /// restaurarían y de cuándo son. Sirve para poder confirmar con el usuario ANTES
+        /// de pisarle los datos.
+        /// </summary>
+        public ResBackupInspeccionar InspeccionarCarpeta(ReqBackupInspeccionar req, GlobalCliente sesion)
         {
-            ResBackupRestaurar res = new ResBackupRestaurar();
+            ResBackupInspeccionar res = new ResBackupInspeccionar();
 
-            if (string.IsNullOrWhiteSpace(req.RutaArchivo))
+            if (string.IsNullOrWhiteSpace(req.RutaCarpeta) || !Directory.Exists(req.RutaCarpeta))
             {
                 res.Success = false;
-                res.Message = "La ruta del archivo es requerida.";
+                res.Message = "La carpeta de backup no existe.";
                 return res;
-            }
-
-            if (!File.Exists(req.RutaArchivo))
-            {
-                res.Success = false;
-                res.Message = "El archivo de backup no existe.";
-                return res;
-            }
-
-            // Resolver la connection string: si viene un nombre, buscarla en el config;
-            // si no viene, usar la de ApplicationSettings por defecto.
-            string connectionString = null;
-            string dbLabel = "base de datos por defecto";
-
-            if (!string.IsNullOrWhiteSpace(req.ConnectionStringName))
-            {
-                var connSetting = ConfigurationManager.ConnectionStrings[req.ConnectionStringName];
-                if (connSetting == null || string.IsNullOrWhiteSpace(connSetting.ConnectionString))
-                {
-                    res.Success = false;
-                    res.Message = $"No se encontró la cadena de conexión '{req.ConnectionStringName}' en el archivo de configuración.";
-                    return res;
-                }
-                connectionString = connSetting.ConnectionString;
-                dbLabel = req.ConnectionStringName;
             }
 
             try
             {
-                using (var context = connectionString != null
-                    ? ApplicationFactory.UnitOfWork.Create(connectionString)
-                    : ApplicationFactory.UnitOfWork.Create())
+                foreach (string archivo in Directory.GetFiles(req.RutaCarpeta, "*.bak"))
                 {
-                    context.Repositories.SystemRepository.Restore(req.RutaArchivo);
+                    string nombreArchivo = Path.GetFileNameWithoutExtension(archivo);
+                    string nombreConexion = ExtraerNombreConexion(nombreArchivo);
 
-                    res.Success = true;
-                    res.Message = $"Base de datos '{dbLabel}' restaurada exitosamente.";
+                    ConnectionStringSettings connSetting = nombreConexion == null
+                        ? null
+                        : ConfigurationManager.ConnectionStrings[nombreConexion];
 
-                    LoggerService.WriteLog(new Log(
-                        $"Restore de '{dbLabel}' realizado desde: {req.RutaArchivo}",
-                        sesion?.UsuarioLogin?.UserName ?? "Sistema",
-                        TraceLevel.Warning));
+                    if (connSetting == null || string.IsNullOrWhiteSpace(connSetting.ConnectionString))
+                    {
+                        res.Ignorados.Add(Path.GetFileName(archivo));
+                        continue;
+                    }
+
+                    res.Backups.Add(new BackupEncontrado
+                    {
+                        NombreConexion = nombreConexion,
+                        NombreBase = ObtenerNombreBase(connSetting.ConnectionString) ?? nombreConexion,
+                        RutaArchivo = archivo,
+                        FechaBackup = ExtraerFecha(nombreArchivo) ?? File.GetLastWriteTime(archivo)
+                    });
+                }
+
+                if (res.Backups.Count == 0)
+                {
+                    res.Success = false;
+                    res.Message = $"La carpeta '{req.RutaCarpeta}' no contiene backups de las bases de datos configuradas. " +
+                                   "Seleccioná una carpeta 'KogalPOS_Backup_...' generada por el sistema.";
                 }
             }
             catch (Exception ex)
             {
                 res.Success = false;
-                res.Message = $"Error al restaurar '{dbLabel}': " + ex.Message;
+                res.Message = "Error al leer la carpeta de backup: " + ex.Message;
                 ex.Handle(this);
             }
 
             return res;
+        }
+        #endregion
+
+        #region "RESTORE"
+        /// <summary>
+        /// Restaura TODAS las bases de datos que haya en la carpeta, del mismo modo en que el
+        /// backup las genera todas juntas. Restaurar una sola dejaría, por ejemplo, los usuarios
+        /// y permisos de una fecha con los datos de negocio de otra.
+        /// </summary>
+        public ResBackupRestaurar RealizarRestore(ReqBackupRestaurar req, GlobalCliente sesion)
+        {
+            ResBackupRestaurar res = new ResBackupRestaurar();
+
+            ResBackupInspeccionar inspeccion = InspeccionarCarpeta(
+                new ReqBackupInspeccionar(sesion) { RutaCarpeta = req.RutaCarpeta }, sesion);
+
+            if (!inspeccion.Success)
+            {
+                res.Success = false;
+                res.Message = inspeccion.Message;
+                return res;
+            }
+
+            string usuario = sesion?.UsuarioLogin?.UserName ?? "Sistema";
+
+            foreach (BackupEncontrado backup in inspeccion.Backups)
+            {
+                try
+                {
+                    string connectionString = ConfigurationManager.ConnectionStrings[backup.NombreConexion].ConnectionString;
+
+                    // Sin transacción: un RESTORE no puede ejecutarse dentro de una.
+                    using (var context = ApplicationFactory.UnitOfWork.Create(connectionString, false))
+                    {
+                        AplicarRestore(context.Repositories.SystemRepository, backup.RutaArchivo);
+                    }
+
+                    res.BasesRestauradas.Add(backup.NombreBase);
+                    LoggerService.WriteLog(new Log(
+                        $"Restore de '{backup.NombreBase}' realizado desde: {backup.RutaArchivo}",
+                        usuario,
+                        TraceLevel.Warning));
+                }
+                catch (Exception ex)
+                {
+                    res.BasesConError.Add($"{backup.NombreBase}: {ex.Message}");
+                    LoggerService.WriteLog(new Log(
+                        $"Falló el restore de '{backup.NombreBase}' desde {backup.RutaArchivo}: {ex.Message}",
+                        usuario,
+                        TraceLevel.Error));
+                    ex.Handle(this);
+                }
+            }
+
+            ArmarResultadoRestore(res);
+
+            return res;
+        }
+
+        private void ArmarResultadoRestore(ResBackupRestaurar res)
+        {
+            if (res.BasesConError.Count == 0)
+            {
+                res.Success = true;
+                res.Message = $"Se restauraron {res.BasesRestauradas.Count} bases de datos: {string.Join(", ", res.BasesRestauradas)}.";
+                return;
+            }
+
+            if (res.BasesRestauradas.Count == 0)
+            {
+                res.Success = false;
+                res.Message = $"No se restauró ninguna base de datos. Errores: {string.Join(" | ", res.BasesConError)}";
+                return;
+            }
+
+            // Estado mixto: es el peor escenario y no se puede disimular. Las bases quedaron
+            // en fechas distintas y los datos entre ellas ya no se corresponden.
+            res.Success = false;
+            res.Message = $"ATENCIÓN: la restauración quedó incompleta. Se restauró: {string.Join(", ", res.BasesRestauradas)}. " +
+                          $"NO se restauró: {string.Join(" | ", res.BasesConError)}. " +
+                          "Las bases quedaron en fechas distintas: resolvé el error y volvé a restaurar la carpeta completa antes de seguir operando.";
+        }
+
+        /// <summary>
+        /// Contracara de <see cref="GenerarBackup"/>: si el motor no puede leer el .bak donde está
+        /// —perfil del usuario, OneDrive, un pendrive— la aplicación se lo copia a la carpeta
+        /// intermedia, el motor restaura desde ahí y después se borra la copia.
+        /// </summary>
+        private void AplicarRestore(ISystemRepository repositorio, string rutaArchivo)
+        {
+            if (repositorio.MotorPuedeLeerArchivo(rutaArchivo))
+            {
+                repositorio.Restore(rutaArchivo);
+                return;
+            }
+
+            VerificarMotorLocal(repositorio, $"SQL Server no puede leer el archivo '{rutaArchivo}'");
+
+            string rutaIntermedia = Path.Combine(
+                CarpetaIntermediaBackup.Preparar(repositorio.ObtenerCuentaServicioMotor()),
+                Path.GetFileName(rutaArchivo));
+
+            try
+            {
+                File.Copy(rutaArchivo, rutaIntermedia, true);
+                repositorio.Restore(rutaIntermedia);
+            }
+            finally
+            {
+                CarpetaIntermediaBackup.Descartar(rutaIntermedia);
+            }
+        }
+        #endregion
+
+        #region "AUXILIARES"
+        /// <summary>Separador que usa el nombre de archivo: {NombreConexion}_Backup_{timestamp}.bak</summary>
+        private const string SEPARADOR_ARCHIVO = "_Backup_";
+
+        private static string ExtraerNombreConexion(string nombreArchivo)
+        {
+            int corte = nombreArchivo.IndexOf(SEPARADOR_ARCHIVO, StringComparison.Ordinal);
+            return corte > 0 ? nombreArchivo.Substring(0, corte) : null;
+        }
+
+        private static DateTime? ExtraerFecha(string nombreArchivo)
+        {
+            int corte = nombreArchivo.IndexOf(SEPARADOR_ARCHIVO, StringComparison.Ordinal);
+            if (corte < 0)
+                return null;
+
+            string marca = nombreArchivo.Substring(corte + SEPARADOR_ARCHIVO.Length);
+            DateTime fecha;
+
+            return DateTime.TryParseExact(marca, "yyyyMMdd_HHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out fecha)
+                ? fecha
+                : (DateTime?)null;
+        }
+
+        private static string ObtenerNombreBase(string cadenaConexion)
+        {
+            try
+            {
+                return new SqlConnectionStringBuilder(cadenaConexion).InitialCatalog;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// La carpeta intermedia sólo sirve si el motor corre en esta misma máquina. Contra un
+        /// servidor remoto no hay forma de acercarle el archivo, así que conviene decirlo claro
+        /// en lugar de dejar que falle con el error crudo del motor.
+        /// </summary>
+        private void VerificarMotorLocal(ISystemRepository repositorio, string motivo)
+        {
+            if (repositorio.MotorEsLocal())
+                return;
+
+            throw new InvalidOperationException(
+                $"{motivo} y el motor está en otra máquina, así que la aplicación no puede acercarle el archivo. " +
+                "Usá una carpeta accesible para el servidor de base de datos.");
         }
         #endregion
     }

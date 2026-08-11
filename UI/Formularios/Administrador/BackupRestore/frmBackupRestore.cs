@@ -6,6 +6,7 @@ using Services.Facade.Extensions;
 using Services.Facade.Observer;
 using System;
 using System.Drawing;
+using System.Text;
 using System.Windows.Forms;
 using UI.Helpers;
 
@@ -77,46 +78,82 @@ namespace UI.Formularios.Administrador.BackupRestore
 
         private void btnRestore_Click(object sender, EventArgs e)
         {
-            var confirmResult = XtraMessageBox.Show(
-                "ADVERTENCIA: Restaurar una base de datos sobrescribirá todos los datos actuales y cerrará la sesión de la aplicación. ¿Desea continuar?".Translate(),
-                "Confirmar restauración".Translate(),
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Warning);
-
-            if (confirmResult != DialogResult.Yes) return;
-
-            using (OpenFileDialog openFileDialog = new OpenFileDialog())
+            // Se elige la CARPETA de la tanda de backup, no un archivo suelto: el sistema
+            // trabaja con dos bases de datos y hay que restaurarlas juntas.
+            using (FolderBrowserDialog folderDialog = new FolderBrowserDialog())
             {
-                openFileDialog.Filter = "SQL Server Backup (*.bak)|*.bak";
-                openFileDialog.Title = "Seleccionar archivo de Backup";
+                folderDialog.Description = "Seleccioná la carpeta del backup que querés restaurar".Translate();
+                folderDialog.ShowNewFolderButton = false;
 
-                if (openFileDialog.ShowDialog() == DialogResult.OK)
+                string defaultPath = Services.Domain.ApplicationSettings.Current.DefaultBackupPath;
+                if (!string.IsNullOrWhiteSpace(defaultPath) && System.IO.Directory.Exists(defaultPath))
+                    folderDialog.SelectedPath = defaultPath;
+
+                if (folderDialog.ShowDialog() != DialogResult.OK) return;
+
+                // Primero se averigua qué hay en la carpeta, sin tocar nada, para poder
+                // confirmar con el usuario qué bases y de qué fecha se van a sobrescribir.
+                var resInspeccion = BackupBLL.Current.InspeccionarCarpeta(
+                    new ReqBackupInspeccionar(this.Sesion) { RutaCarpeta = folderDialog.SelectedPath },
+                    this.Sesion);
+
+                if (!resInspeccion.Success)
                 {
-                    // El nombre del archivo tiene el formato: {ConnectionStringName}_Backup_{timestamp}.bak
-                    // Extraemos el ConnectionStringName del nombre del archivo para saber a qué DB restaurar
-                    string fileName = System.IO.Path.GetFileNameWithoutExtension(openFileDialog.FileName);
-                    string connStringName = fileName.Contains("_Backup_")
-                        ? fileName.Substring(0, fileName.IndexOf("_Backup_"))
-                        : null;
+                    MostrarResultado(resInspeccion);
+                    return;
+                }
 
-                    var req = new ReqBackupRestaurar(this.Sesion)
-                    {
-                        RutaArchivo = openFileDialog.FileName,
-                        ConnectionStringName = connStringName
-                    };
+                if (!ConfirmarRestauracion(resInspeccion)) return;
 
-                    Cursor.Current = Cursors.WaitCursor;
-                    var res = BackupBLL.Current.RealizarRestore(req, this.Sesion);
-                    Cursor.Current = Cursors.Default;
+                Cursor.Current = Cursors.WaitCursor;
+                var res = BackupBLL.Current.RealizarRestore(
+                    new ReqBackupRestaurar(this.Sesion) { RutaCarpeta = folderDialog.SelectedPath },
+                    this.Sesion);
+                Cursor.Current = Cursors.Default;
 
-                    MostrarResultado(res);
+                MostrarResultado(res);
 
-                    if (res.Success)
-                    {
-                        Application.Restart();
-                    }
+                // Alcanza con que se haya tocado UNA base para que los datos cargados en
+                // memoria dejen de valer, aunque el resultado global haya sido un error.
+                if (res.BasesRestauradas.Count > 0)
+                {
+                    Application.Restart();
                 }
             }
+        }
+
+        private bool ConfirmarRestauracion(ResBackupInspeccionar inspeccion)
+        {
+            StringBuilder detalle = new StringBuilder();
+
+            detalle.AppendLine("Se van a sobrescribir estas bases de datos:".Translate());
+            detalle.AppendLine();
+
+            foreach (var backup in inspeccion.Backups)
+            {
+                detalle.AppendLine($"     {backup.NombreBase}   -   {backup.FechaBackup:dd/MM/yyyy HH:mm}");
+            }
+
+            if (inspeccion.Ignorados.Count > 0)
+            {
+                detalle.AppendLine();
+                detalle.AppendLine("Se ignoran estos archivos porque no corresponden a ninguna base configurada:".Translate());
+
+                foreach (string ignorado in inspeccion.Ignorados)
+                {
+                    detalle.AppendLine($"     {ignorado}");
+                }
+            }
+
+            detalle.AppendLine();
+            detalle.AppendLine("Se pierden todos los datos actuales y se va a cerrar la sesión.".Translate());
+            detalle.AppendLine("¿Desea continuar?".Translate());
+
+            return XtraMessageBox.Show(
+                detalle.ToString(),
+                "Confirmar restauración".Translate(),
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning) == DialogResult.Yes;
         }
         #endregion
 

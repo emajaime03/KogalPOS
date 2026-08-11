@@ -78,6 +78,7 @@
     <Compile Include="DAL\Implementations\SqlServer\UnitOfWork\UnitOfWorkSqlServerRepository.cs" />
     <Compile Include="DAL\Tools\Helpers\SqlHelper.cs" />
     <Compile Include="DAL\Tools\Helpers\BaseExternalApiClient.cs" />
+    <Compile Include="DAL\Tools\Helpers\CarpetaIntermediaBackup.cs" />
     <Compile Include="DAL\Implementations\PlainText\LoggerRepository.cs" />
     <Compile Include="DAL\Implementations\SqlServer\UsuarioFamiliaRepository.cs" />
     <Compile Include="DAL\Implementations\SqlServer\FamiliaFamiliaRepository.cs" />
