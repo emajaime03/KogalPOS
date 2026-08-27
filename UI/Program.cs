@@ -10,8 +10,6 @@ using UI.Principal;
 using Services.Domain.BLL;
 using UI.Helpers;
 using Domain;
-using BLL.Services;
-using Domain.BLL;
 
 namespace UI
 {
@@ -67,11 +65,6 @@ namespace UI
                     {
                         GlobalClientePOS sesion = new GlobalClientePOS();
                         sesion.UsuarioLogin = usuario;
-
-                        var res = ConfiguracionAppBLL.Current.Obtener(new ReqConfiguracionAppObtener(sesion));
-
-                        // Lado del cliente - Desde el servidor (cuando exista) debe hacerse lo mismo
-                        ConfiguracionApp.Current.configuracionLocal = res.configuracionLocal;
 
                         using (frmPrincipal principal = new frmPrincipal(sesion))
                         {

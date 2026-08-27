@@ -20,7 +20,7 @@ El repo tiene **dos pilas independientes** con nombres casi idénticos. Confundi
 | Factory | `Services.DAL.Factories.ApplicationFactory` | `DAL.Factories.BusinessFactory` |
 | UnitOfWork | `UnitOfWorkSqlServer` → `ServicesUnitOfWorkAdapter` | `BusinessUnitOfWork` → `BusinessUnitOfWorkAdapter` |
 | Connection string | `ServicesConnectionStringSqlServer` → BD `kogalpos_services` | `BusinessConnectionStringSqlServer` → BD `kogalpos_business` |
-| Contenido | Usuarios, Patentes, Familias, Log, Idioma, Backup/Restore | Artículos, Clientes, Proveedores, Ventas, Stock, Premios, Catálogos, Listas de precios |
+| Contenido | Usuarios, Patentes, Familias, Log, Idioma, Backup/Restore | Artículos, Clientes, Proveedores, Ventas, Stock, Catálogos, Listas de precios |
 
 Reglas:
 - `Services` **no** puede contener lógica de negocio; sólo infraestructura.

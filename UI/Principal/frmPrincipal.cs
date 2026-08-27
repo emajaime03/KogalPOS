@@ -64,7 +64,6 @@ namespace UI.Principal
                 new MenuItemConfig { Patente = E_Patentes.Admin, CaptionKey = "Patentes",           GetPage = () => rbpAdmin,   OnClick = () => FormulariosManager.Patentes() },
                 new MenuItemConfig { Patente = E_Patentes.Admin, CaptionKey = "Familias",           GetPage = () => rbpAdmin,   OnClick = () => FormulariosManager.Familias() },
                 new MenuItemConfig { Patente = E_Patentes.Admin, CaptionKey = "Usuarios",           GetPage = () => rbpAdmin,   OnClick = () => FormulariosManager.Usuarios() },
-                new MenuItemConfig { Patente = E_Patentes.Admin, CaptionKey = "Configuración Local", GetPage = () => rbpAdmin,   OnClick = () => FormulariosManager.ConfiguracionLocal() },
                 new MenuItemConfig { Patente = E_Patentes.Admin, CaptionKey = "Copias de Seguridad", GetPage = () => rbpAdmin,   OnClick = () => FormulariosManager.CopiasSeguridad() },
 
                 // ── Compras ──
@@ -82,13 +81,6 @@ namespace UI.Principal
                 new MenuItemConfig { Patente = E_Patentes.ListasDePrecios, CaptionKey = "Listas de Precios",  GetPage = () => rbpVentas, OnClick = () => FormulariosManager.ListaPrecios() }
             };
 
-            // ── Fidelizacion ──
-            if (ConfiguracionApp.Current.configuracionLocal.Loyalty_IsEnabled)
-            {
-                menuItems.Add(new MenuItemConfig { Patente = E_Patentes.TerminalPuntos, CaptionKey = "Terminal de Puntos",  GetPage = () => rbpFidelizacion, OnClick = () => FormulariosManager.TerminalPuntos() });
-                menuItems.Add(new MenuItemConfig { Patente = E_Patentes.Premios, CaptionKey = "Premios",  GetPage = () => rbpFidelizacion, OnClick = () => FormulariosManager.Premios() });
-            }
-
             return menuItems.ToArray();
         }
 
@@ -101,7 +93,6 @@ namespace UI.Principal
             rbpCompras.Text = "Compras".Translate();
             rbpInventario.Text = "Inventario".Translate();
             rbpVentas.Text = "Ventas".Translate();
-            rbpFidelizacion.Text = "Fidelización".Translate();
 
             // Actualizar textos de la barra de estado
             if (lblIdioma != null) lblIdioma.Caption = "🌐 " + "Idioma".Translate() + ":";

@@ -46,10 +46,6 @@
     <Compile Include="Services\CatalogosBLL.cs" />
     <Compile Include="Services\AjustesStockBLL.cs" />
     <Compile Include="Services\ClientesBLL.cs" />
-    <Compile Include="Services\ConfiguracionLocalBLL.cs" />
-    <Compile Include="Services\ConfiguracionAppBLL.cs" />
-    <Compile Include="Services\MovimientosPuntosBLL.cs" />
-    <Compile Include="Services\PremiosBLL.cs" />
     <Compile Include="Services\ProveedoresBLL.cs" />
     <Compile Include="Services\ListasPreciosBLL.cs" />
     <Compile Include="Services\VentasBLL.cs" />

@@ -37,7 +37,6 @@ namespace UI.Principal
             this.rbpVentas = new DevExpress.XtraBars.Ribbon.RibbonPage();
             this.rbpCompras = new DevExpress.XtraBars.Ribbon.RibbonPage();
             this.rbpInventario = new DevExpress.XtraBars.Ribbon.RibbonPage();
-            this.rbpFidelizacion = new DevExpress.XtraBars.Ribbon.RibbonPage();
             this.documentManager1 = new DevExpress.XtraBars.Docking2010.DocumentManager(this.components);
             this.tabbedView1 = new DevExpress.XtraBars.Docking2010.Views.Tabbed.TabbedView(this.components);
             ((System.ComponentModel.ISupportInitialize)(this.ribbon)).BeginInit();
@@ -67,7 +66,6 @@ namespace UI.Principal
             this.rbpVentas,
             this.rbpCompras,
             this.rbpInventario,
-            this.rbpFidelizacion,
             this.rbpAdmin});
             this.ribbon.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonControlStyle.TabletOffice;
             this.ribbon.Size = new System.Drawing.Size(938, 121);
@@ -96,12 +94,6 @@ namespace UI.Principal
             this.rbpInventario.ImageOptions.SvgImage = ((DevExpress.Utils.Svg.SvgImage)(resources.GetObject("rbpInventario.ImageOptions.SvgImage")));
             this.rbpInventario.Name = "rbpInventario";
             this.rbpInventario.Text = "Inventario";
-            // 
-            // rbpFidelizacion
-            // 
-            this.rbpFidelizacion.ImageOptions.SvgImage = ((DevExpress.Utils.Svg.SvgImage)(resources.GetObject("rbpFidelizacion.ImageOptions.SvgImage")));
-            this.rbpFidelizacion.Name = "rbpFidelizacion";
-            this.rbpFidelizacion.Text = "Fidelizacion";
             // 
             // documentManager1
             // 
@@ -147,6 +139,5 @@ namespace UI.Principal
         private DevExpress.XtraBars.Ribbon.RibbonPage rbpCompras;
         private DevExpress.XtraBars.Ribbon.RibbonPage rbpInventario;
         private DevExpress.XtraBars.Ribbon.RibbonPage rbpVentas;
-        private DevExpress.XtraBars.Ribbon.RibbonPage rbpFidelizacion;
     }
 }

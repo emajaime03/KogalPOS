@@ -8,7 +8,7 @@ description: Guía arquitectural completa de KogalPOS y checklist exhaustivo par
 
 ## 1. Visión General
 
-KogalPOS es un POS de escritorio. La UI principal es un formulario MDI (`frmPrincipal`) con RibbonControl de DevExpress. Pestañas del ribbon: Admin, Compras, Inventario, Ventas, Fidelización — visibles según permisos del usuario.
+KogalPOS es un POS de escritorio. La UI principal es un formulario MDI (`frmPrincipal`) con RibbonControl de DevExpress. Pestañas del ribbon: Admin, Compras, Inventario, Ventas — visibles según permisos del usuario.
 
 ## 2. Arquitectura en Capas (5 proyectos)
 
@@ -52,7 +52,7 @@ UI  →  BLL  →  DAL  →  Domain  →  Services
 
 `UI/Principal/frmPrincipal.cs` — MDI parent con RibbonControl. Los items de menú se definen en `CrearMenuItems()` como array de `MenuItemConfig { Patente, CaptionKey, GetPage, OnClick }`. Solo se agregan al ribbon si el usuario tiene la patente. RibbonPages sin items se ocultan automáticamente.
 
-**RibbonPages existentes** (en `frmPrincipal.Designer.cs`): `rbpAdmin`, `rbpVentas`, `rbpCompras`, `rbpInventario`, `rbpFidelizacion`.
+**RibbonPages existentes** (en `frmPrincipal.Designer.cs`): `rbpAdmin`, `rbpVentas`, `rbpCompras`, `rbpInventario`.
 
 ## 7. Regla Crítica: .csproj Clásico
 
@@ -86,7 +86,7 @@ Para ver ejemplos concretos de cada paso, consultar los archivos de la entidad *
 ### Services (solo enums)
 
 - [ ] **E_FormsServicesValues** — Agregar valor al enum en `Services/Domain/Enums/E_FormsServicesValues.cs`.
-- [ ] **E_Patentes** — Agregar patente con ID numérico único en `Services/Domain/Enums/E_Patentes.cs`. Rangos: Admin=1, Compras=20+, Inventario=40+, Ventas=60+, Fidelización=80+.
+- [ ] **E_Patentes** — Agregar patente con ID numérico único en `Services/Domain/Enums/E_Patentes.cs`. Rangos: Admin=1, Compras=20+, Inventario=40+, Ventas=60+.
 
 ### UI — Formularios
 

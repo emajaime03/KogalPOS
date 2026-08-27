@@ -41,12 +41,6 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="BLL\ReqResConfiguracionApp.cs" />
-    <Compile Include="BLL\ReqResConfiguracionLocal.cs" />
-    <Compile Include="BLL\ReqResMovimientosPuntos.cs" />
-    <Compile Include="BLL\ReqResPremios.cs" />
-    <Compile Include="ConfiguracionApp.cs" />
-    <Compile Include="ConfiguracionLocal.cs" />
     <Compile Include="Articulo.cs" />
     <Compile Include="Catalogo.cs" />
     <Compile Include="Cliente.cs" />
@@ -54,16 +48,12 @@
     <Compile Include="BLL\ReqResCatalogos.cs" />
     <Compile Include="BLL\ReqResClientes.cs" />
     <Compile Include="BLL\ReqResProveedores.cs" />
-    <Compile Include="DTOs\PremioDTO.cs" />
     <Compile Include="Enums\E_TipoDocumento.cs" />
-    <Compile Include="Enums\E_TipoMovimientoPuntos.cs" />
     <Compile Include="Enums\E_TipoMovimientoStock.cs" />
     <Compile Include="Enums\E_FormaPago.cs" />
     <Compile Include="Enums\E_TipoComprobante.cs" />
     <Compile Include="Enums\E_EstadoVenta.cs" />
     <Compile Include="GlobalClientePOS.cs" />
-    <Compile Include="MovimientoPuntos.cs" />
-    <Compile Include="Premio.cs" />
     <Compile Include="Proveedor.cs" />
     <Compile Include="MovimientoStock.cs" />
     <Compile Include="MovimientoItem.cs" />

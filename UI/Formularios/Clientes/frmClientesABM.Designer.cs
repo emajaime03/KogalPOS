@@ -22,7 +22,6 @@ namespace UI.Formularios.Clientes
         {
             this.txtDescripcion = new DevExpress.XtraEditors.TextEdit();
             this.layoutControlHijo = new DevExpress.XtraLayout.LayoutControl();
-            this.spinEdit1 = new DevExpress.XtraEditors.SpinEdit();
             this.txtNroDocumento = new DevExpress.XtraEditors.TextEdit();
             this.cmbTipoDocumento = new DevExpress.XtraEditors.ComboBoxEdit();
             this.RootHijo = new DevExpress.XtraLayout.LayoutControlGroup();
@@ -31,7 +30,6 @@ namespace UI.Formularios.Clientes
             this.lciNroDocumento = new DevExpress.XtraLayout.LayoutControlItem();
             this.emptySpaceItem1 = new DevExpress.XtraLayout.EmptySpaceItem();
             this.emptySpaceItem2 = new DevExpress.XtraLayout.EmptySpaceItem();
-            this.lciPuntosActuales = new DevExpress.XtraLayout.LayoutControlItem();
             ((System.ComponentModel.ISupportInitialize)(this.pnlSuperior)).BeginInit();
             this.pnlSuperior.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pnlInferior)).BeginInit();
@@ -40,7 +38,6 @@ namespace UI.Formularios.Clientes
             ((System.ComponentModel.ISupportInitialize)(this.txtDescripcion.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlHijo)).BeginInit();
             this.layoutControlHijo.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.spinEdit1.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.txtNroDocumento.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.cmbTipoDocumento.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.RootHijo)).BeginInit();
@@ -49,7 +46,6 @@ namespace UI.Formularios.Clientes
             ((System.ComponentModel.ISupportInitialize)(this.lciNroDocumento)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem2)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.lciPuntosActuales)).BeginInit();
             this.SuspendLayout();
             // 
             // panelContenido
@@ -68,7 +64,6 @@ namespace UI.Formularios.Clientes
             // 
             // layoutControlHijo
             // 
-            this.layoutControlHijo.Controls.Add(this.spinEdit1);
             this.layoutControlHijo.Controls.Add(this.txtDescripcion);
             this.layoutControlHijo.Controls.Add(this.txtNroDocumento);
             this.layoutControlHijo.Controls.Add(this.cmbTipoDocumento);
@@ -79,29 +74,6 @@ namespace UI.Formularios.Clientes
             this.layoutControlHijo.Root = this.RootHijo;
             this.layoutControlHijo.Size = new System.Drawing.Size(1140, 525);
             this.layoutControlHijo.TabIndex = 0;
-            // 
-            // spinEdit1
-            // 
-            this.spinEdit1.EditValue = new decimal(new int[] {
-            0,
-            0,
-            0,
-            0});
-            this.spinEdit1.Location = new System.Drawing.Point(113, 471);
-            this.spinEdit1.Name = "spinEdit1";
-            this.spinEdit1.Properties.Appearance.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold);
-            this.spinEdit1.Properties.Appearance.ForeColor = System.Drawing.Color.SteelBlue;
-            this.spinEdit1.Properties.Appearance.Options.UseFont = true;
-            this.spinEdit1.Properties.Appearance.Options.UseForeColor = true;
-            this.spinEdit1.Properties.Appearance.Options.UseTextOptions = true;
-            this.spinEdit1.Properties.Appearance.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Near;
-            this.spinEdit1.Properties.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
-            this.spinEdit1.Properties.Mask.EditMask = "n0";
-            this.spinEdit1.Properties.Mask.UseMaskAsDisplayFormat = true;
-            this.spinEdit1.Properties.ReadOnly = true;
-            this.spinEdit1.Size = new System.Drawing.Size(455, 42);
-            this.spinEdit1.StyleController = this.layoutControlHijo;
-            this.spinEdit1.TabIndex = 10;
             // 
             // txtNroDocumento
             // 
@@ -134,8 +106,7 @@ namespace UI.Formularios.Clientes
             this.lciTipoDocumento,
             this.lciNroDocumento,
             this.emptySpaceItem1,
-            this.emptySpaceItem2,
-            this.lciPuntosActuales});
+            this.emptySpaceItem2});
             this.RootHijo.Name = "RootHijo";
             this.RootHijo.Size = new System.Drawing.Size(1140, 525);
             this.RootHijo.TextVisible = false;
@@ -180,20 +151,8 @@ namespace UI.Formularios.Clientes
             this.emptySpaceItem2.AllowHotTrack = false;
             this.emptySpaceItem2.Location = new System.Drawing.Point(0, 52);
             this.emptySpaceItem2.Name = "emptySpaceItem2";
-            this.emptySpaceItem2.Size = new System.Drawing.Size(560, 407);
+            this.emptySpaceItem2.Size = new System.Drawing.Size(560, 453);
             this.emptySpaceItem2.TextSize = new System.Drawing.Size(0, 0);
-            // 
-            // lciPuntosActuales
-            // 
-            this.lciPuntosActuales.AppearanceItemCaption.Options.UseTextOptions = true;
-            this.lciPuntosActuales.AppearanceItemCaption.TextOptions.HAlignment = DevExpress.Utils.HorzAlignment.Near;
-            this.lciPuntosActuales.Control = this.spinEdit1;
-            this.lciPuntosActuales.Location = new System.Drawing.Point(0, 459);
-            this.lciPuntosActuales.Name = "lciPuntosActuales";
-            this.lciPuntosActuales.Size = new System.Drawing.Size(560, 46);
-            this.lciPuntosActuales.Text = "Puntos:";
-            this.lciPuntosActuales.TextLocation = DevExpress.Utils.Locations.Left;
-            this.lciPuntosActuales.TextSize = new System.Drawing.Size(98, 16);
             // 
             // frmClientesABM
             // 
@@ -214,7 +173,6 @@ namespace UI.Formularios.Clientes
             ((System.ComponentModel.ISupportInitialize)(this.txtDescripcion.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.layoutControlHijo)).EndInit();
             this.layoutControlHijo.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.spinEdit1.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.txtNroDocumento.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.cmbTipoDocumento.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.RootHijo)).EndInit();
@@ -223,7 +181,6 @@ namespace UI.Formularios.Clientes
             ((System.ComponentModel.ISupportInitialize)(this.lciNroDocumento)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem1)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem2)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.lciPuntosActuales)).EndInit();
             this.ResumeLayout(false);
 
         }
@@ -238,8 +195,6 @@ namespace UI.Formularios.Clientes
         private DevExpress.XtraLayout.LayoutControlItem lciDescripcion;
         private DevExpress.XtraLayout.LayoutControlItem lciNroDocumento;
         private DevExpress.XtraLayout.LayoutControlItem lciTipoDocumento;
-        private DevExpress.XtraEditors.SpinEdit spinEdit1;
-        private DevExpress.XtraLayout.LayoutControlItem lciPuntosActuales;
         private DevExpress.XtraLayout.EmptySpaceItem emptySpaceItem1;
         private DevExpress.XtraLayout.EmptySpaceItem emptySpaceItem2;
     }

@@ -15,10 +15,6 @@ namespace DAL.Contracts.UnitOfWork
         IGenericRepository<Cliente> ClienteRepository { get; }
         IGenericRepository<MovimientoStock> MovimientoStockRepository { get; }
         IListaPreciosRepository ListaPrecioRepository { get; }
-        IGenericRepository<Premio> PremiosRepository { get; }
-        IMovimientosPuntosRepository MovimientosPuntosRepository { get; }
-        IConfiguracionesRepository<ConfiguracionLocal> ConfiguracionLocalRepository { get; }
-        ILoyaltyRepository LoyaltyRepository { get; }
         ICatalogosRepository CatalogoRepository { get; }
         IGenericRepository<Venta> VentaRepository { get; }
         IDocumentoRepository DocumentoRepository { get; }

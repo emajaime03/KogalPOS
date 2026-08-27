@@ -28,10 +28,5 @@ namespace Services.Domain.Enums
         PuntoDeVenta = 62,
         Ventas = 63,
         #endregion
-
-        #region FIDELIZACION
-        Premios = 80,
-        TerminalPuntos = 81,
-        #endregion
     }
 }

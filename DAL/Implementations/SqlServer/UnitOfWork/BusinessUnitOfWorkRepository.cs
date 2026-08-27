@@ -13,12 +13,6 @@ namespace DAL.Implementations.SqlServer.UnitOfWork
         public IGenericRepository<Cliente> ClienteRepository { get; }
         public IGenericRepository<MovimientoStock> MovimientoStockRepository { get; }
         public IListaPreciosRepository ListaPrecioRepository { get; }
-        public IConfiguracionesRepository<ConfiguracionLocal> ConfiguracionLocalRepository { get; }
-        public IGenericRepository<Premio> PremiosRepository { get; }
-        public IMovimientosPuntosRepository MovimientosPuntosRepository { get; }
-
-        private ILoyaltyRepository _loyaltyRepository;
-        public ILoyaltyRepository LoyaltyRepository => _loyaltyRepository ?? (_loyaltyRepository = new DAL.Implementations.Api.FirebaseLoyaltyRepository());
         public ICatalogosRepository CatalogoRepository { get; }
         public IGenericRepository<Venta> VentaRepository { get; }
         public IDocumentoRepository DocumentoRepository { get; }
@@ -31,9 +25,6 @@ namespace DAL.Implementations.SqlServer.UnitOfWork
             ClienteRepository = new ClienteRepository(context, transaction);
             MovimientoStockRepository = new MovimientoStockRepository(context, transaction);
             ListaPrecioRepository = new ListaPrecioRepository(context, transaction);
-            ConfiguracionLocalRepository = new ConfiguracionLocalRepository(context, transaction);
-            PremiosRepository = new PremiosRepository(context, transaction);
-            MovimientosPuntosRepository = new MovimientosPuntosRepository(context, transaction);
             CatalogoRepository = new CatalogoRepository(context, transaction);
             VentaRepository = new VentaRepository(context, transaction);
             DocumentoRepository = new DocumentoRepository(context, transaction);

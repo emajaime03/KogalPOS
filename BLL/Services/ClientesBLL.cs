@@ -41,13 +41,6 @@ namespace BLL.Services
             using (var context = BusinessFactory.UnitOfWork.Create(useTransaction: false))
             {
                 res.Cliente = context.Repositories.ClienteRepository.GetById(req.Id);
-
-                // Si tiene fidelizacion activa obtengo sus puntos
-                if (ConfiguracionApp.Current.configuracionLocal.Loyalty_IsEnabled)
-                {
-                    res.Cliente.Puntos = context.Repositories.LoyaltyRepository.ObtenerPuntosAsync(res.Cliente.NroDocumento).GetAwaiter().GetResult();
-                }
-
                 res.Success = res.Cliente != null;
 
                 if (!res.Success)

@@ -9,11 +9,8 @@ using UI.Formularios.Articulos;
 using UI.Formularios.Clientes;
 using UI.Formularios.AjustesStock;
 using UI.Formularios.ListaPrecios;
-using UI.Formularios.Administrador.ConfiguracionLocal;
-using UI.Formularios.Premios;
 using UI.Formularios.Catalogos;
 using UI.Formularios.Ventas;
-using UI.Formularios.TerminalPuntos;
 
 namespace UI.Formularios
 {
@@ -65,16 +62,6 @@ namespace UI.Formularios
             frmUsuariosABM.MdiParent = frmPrincipal;
             frmUsuariosABM.MaximizeBox = true;
             frmUsuariosABM.Show();
-        }
-        #endregion
-
-        #region "CONFIGURACION LOCAL"
-        public static void ConfiguracionLocal()
-        {
-            frmConfiguracionLocal frmUsuarios = new frmConfiguracionLocal(frmPrincipal.Sesion);
-            frmUsuarios.MdiParent = frmPrincipal;
-            frmUsuarios.MaximizeBox = true;
-            frmUsuarios.Show();
         }
         #endregion
 
@@ -216,34 +203,6 @@ namespace UI.Formularios
         public static void VentaVista(System.Guid id)
         {
             frmVentaVista frm = new frmVentaVista(frmPrincipal.Sesion, id);
-            frm.MdiParent = frmPrincipal;
-            frm.MaximizeBox = true;
-            frm.Show();
-        }
-        #endregion
-
-        #region "PREMIOS"
-        public static void Premios()
-        {
-            frmPremios frm = new frmPremios(frmPrincipal.Sesion);
-            frm.MdiParent = frmPrincipal;
-            frm.MaximizeBox = true;
-            frm.Show();
-        }
-
-        public static void PremiosABM(System.Guid id = default)
-        {
-            frmPremiosABM frm = new frmPremiosABM(frmPrincipal.Sesion, id);
-            frm.MdiParent = frmPrincipal;
-            frm.MaximizeBox = true;
-            frm.Show();
-        }
-        #endregion
-
-        #region "TERMINAL PUNTOS"
-        public static void TerminalPuntos()
-        {
-            frmTerminalPuntos frm = new frmTerminalPuntos(frmPrincipal.Sesion);
             frm.MdiParent = frmPrincipal;
             frm.MaximizeBox = true;
             frm.Show();

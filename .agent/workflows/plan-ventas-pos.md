@@ -13,7 +13,7 @@ La facturación es **simulada** (no se va a AFIP): al cobrar se genera un `Docum
 Decisiones tomadas con el usuario:
 - **Stock insuficiente**: se permite agregar, la fila se marca en **rojo** si la cantidad supera el stock, y al **Cobrar** se pide confirmación explícita.
 - **Alcance**: completo (POS + historial + anulación), pero el **historial es una pantalla separada** del POS (otro menú/formulario).
-- **Cliente**: combo opcional con default **"Consumidor Final"**; botón **"+"** que abre el ABM de clientes y, al aceptar, recarga el combo (vía Observer). **Sin** integración de loyalty/puntos.
+- **Cliente**: combo opcional con default **"Consumidor Final"**; botón **"+"** que abre el ABM de clientes y, al aceptar, recarga el combo (vía Observer).
 - **Pago**: un solo medio (Efectivo / Tarjeta / MercadoPago) con cálculo de **vuelto** en efectivo.
 - **Estados de venta**: flujo simple → `Cobrada` / `Anulada` (se cobra y factura junto en el POS; sin cuenta corriente ni facturación diferida).
 - **DocumentoDetalle**: se omite (el detalle vive en `VentaDetalle`; el `Documento` referencia a la `Venta`). La Nota de Crédito anula la venta completa.
