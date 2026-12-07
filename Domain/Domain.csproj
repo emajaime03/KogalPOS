@@ -73,6 +73,17 @@
     <Compile Include="DTOs\VentaItemDTO.cs" />
     <Compile Include="DTOs\VentaDTO.cs" />
     <Compile Include="DTOs\CobroDTO.cs" />
+    <Compile Include="Enums\E_EstadoCompra.cs" />
+    <Compile Include="Compra.cs" />
+    <Compile Include="CompraDetalle.cs" />
+    <Compile Include="Recepcion.cs" />
+    <Compile Include="RecepcionDetalle.cs" />
+    <Compile Include="DTOs\CompraDTO.cs" />
+    <Compile Include="DTOs\CompraItemDTO.cs" />
+    <Compile Include="DTOs\RecepcionDTO.cs" />
+    <Compile Include="DTOs\RecepcionItemDTO.cs" />
+    <Compile Include="BLL\ReqResCompras.cs" />
+    <Compile Include="BLL\ReqResRecepciones.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

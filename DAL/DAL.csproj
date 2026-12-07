@@ -69,6 +69,14 @@
     <Compile Include="Implementations\SqlServer\Mappers\VentaDetalleMapper.cs" />
     <Compile Include="Implementations\SqlServer\Mappers\DocumentoMapper.cs" />
     <Compile Include="Implementations\SqlServer\Mappers\PagoMapper.cs" />
+    <Compile Include="Contracts\ICompraRepository.cs" />
+    <Compile Include="Contracts\IRecepcionRepository.cs" />
+    <Compile Include="Implementations\SqlServer\CompraRepository.cs" />
+    <Compile Include="Implementations\SqlServer\RecepcionRepository.cs" />
+    <Compile Include="Implementations\SqlServer\Mappers\CompraMapper.cs" />
+    <Compile Include="Implementations\SqlServer\Mappers\CompraDetalleMapper.cs" />
+    <Compile Include="Implementations\SqlServer\Mappers\RecepcionMapper.cs" />
+    <Compile Include="Implementations\SqlServer\Mappers\RecepcionDetalleMapper.cs" />
     <Compile Include="Implementations\SqlServer\UnitOfWork\BusinessUnitOfWork.cs" />
     <Compile Include="Implementations\SqlServer\UnitOfWork\BusinessUnitOfWorkAdapter.cs" />
     <Compile Include="Implementations\SqlServer\UnitOfWork\BusinessUnitOfWorkRepository.cs" />

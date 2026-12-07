@@ -19,6 +19,8 @@ namespace Services.Domain.Enums
         AjusteStock,
         ListaPrecio,
         Catalogo,
-        Venta
+        Venta,
+        Compra,
+        Recepcion
     }
 }

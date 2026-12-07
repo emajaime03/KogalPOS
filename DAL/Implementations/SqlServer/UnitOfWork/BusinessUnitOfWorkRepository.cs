@@ -16,6 +16,8 @@ namespace DAL.Implementations.SqlServer.UnitOfWork
         public ICatalogosRepository CatalogoRepository { get; }
         public IGenericRepository<Venta> VentaRepository { get; }
         public IDocumentoRepository DocumentoRepository { get; }
+        public ICompraRepository CompraRepository { get; }
+        public IRecepcionRepository RecepcionRepository { get; }
 
 
         public BusinessUnitOfWorkRepository(SqlConnection context, SqlTransaction transaction)
@@ -28,6 +30,8 @@ namespace DAL.Implementations.SqlServer.UnitOfWork
             CatalogoRepository = new CatalogoRepository(context, transaction);
             VentaRepository = new VentaRepository(context, transaction);
             DocumentoRepository = new DocumentoRepository(context, transaction);
+            CompraRepository = new CompraRepository(context, transaction);
+            RecepcionRepository = new RecepcionRepository(context, transaction);
         }
     }
 }

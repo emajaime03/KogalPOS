@@ -18,5 +18,7 @@ namespace DAL.Contracts.UnitOfWork
         ICatalogosRepository CatalogoRepository { get; }
         IGenericRepository<Venta> VentaRepository { get; }
         IDocumentoRepository DocumentoRepository { get; }
+        ICompraRepository CompraRepository { get; }
+        IRecepcionRepository RecepcionRepository { get; }
     }
 }

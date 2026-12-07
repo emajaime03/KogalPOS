@@ -68,7 +68,9 @@ namespace UI.Principal
 
                 // ── Compras ──
                 new MenuItemConfig { Patente = E_Patentes.Proveedores, CaptionKey = "Proveedores",  GetPage = () => rbpCompras, OnClick = () => FormulariosManager.Proveedores() },
-                
+                new MenuItemConfig { Patente = E_Patentes.Compras, CaptionKey = "Compras",  GetPage = () => rbpCompras, OnClick = () => FormulariosManager.Compras() },
+                new MenuItemConfig { Patente = E_Patentes.Recepciones, CaptionKey = "Recepciones",  GetPage = () => rbpCompras, OnClick = () => FormulariosManager.Recepciones() },
+
                 // ── Inventario ──
                 new MenuItemConfig { Patente = E_Patentes.Articulos, CaptionKey = "Artículos",  GetPage = () => rbpInventario, OnClick = () => FormulariosManager.Articulos() },
                 new MenuItemConfig { Patente = E_Patentes.AjustesStock, CaptionKey = "Ajustes de Stock",  GetPage = () => rbpInventario, OnClick = () => FormulariosManager.AjustesStock() },

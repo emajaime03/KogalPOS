@@ -49,6 +49,8 @@
     <Compile Include="Services\ProveedoresBLL.cs" />
     <Compile Include="Services\ListasPreciosBLL.cs" />
     <Compile Include="Services\VentasBLL.cs" />
+    <Compile Include="Services\ComprasBLL.cs" />
+    <Compile Include="Services\RecepcionesBLL.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\DAL\DAL.csproj">

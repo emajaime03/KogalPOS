@@ -186,6 +186,30 @@
     <Compile Include="Formularios\Ventas\frmVentaVista.Designer.cs">
       <DependentUpon>frmVentaVista.cs</DependentUpon>
     </Compile>
+    <Compile Include="Formularios\Compras\frmCompras.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formularios\Compras\frmCompras.Designer.cs">
+      <DependentUpon>frmCompras.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formularios\Compras\frmCompraABM.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formularios\Compras\frmCompraABM.Designer.cs">
+      <DependentUpon>frmCompraABM.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formularios\Recepciones\frmRecepciones.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formularios\Recepciones\frmRecepciones.Designer.cs">
+      <DependentUpon>frmRecepciones.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Formularios\Recepciones\frmRecepcionABM.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Formularios\Recepciones\frmRecepcionABM.Designer.cs">
+      <DependentUpon>frmRecepcionABM.cs</DependentUpon>
+    </Compile>
     <Compile Include="Formularios\Articulos\frmArticulos.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -291,6 +315,12 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Formularios\AjustesStock\frmAjusteStock.resx">
       <DependentUpon>frmAjusteStock.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Formularios\Compras\frmCompraABM.resx">
+      <DependentUpon>frmCompraABM.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Formularios\Recepciones\frmRecepcionABM.resx">
+      <DependentUpon>frmRecepcionABM.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Formularios\Base\frmBaseABM.resx">
       <DependentUpon>frmBaseABM.cs</DependentUpon>

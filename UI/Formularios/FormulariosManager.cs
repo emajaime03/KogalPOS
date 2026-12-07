@@ -11,6 +11,8 @@ using UI.Formularios.AjustesStock;
 using UI.Formularios.ListaPrecios;
 using UI.Formularios.Catalogos;
 using UI.Formularios.Ventas;
+using UI.Formularios.Compras;
+using UI.Formularios.Recepciones;
 
 namespace UI.Formularios
 {
@@ -87,6 +89,42 @@ namespace UI.Formularios
         public static void ProveedoresABM(System.Guid id = default)
         {
             frmProveedoresABM frm = new frmProveedoresABM(frmPrincipal.Sesion, id);
+            frm.MdiParent = frmPrincipal;
+            frm.MaximizeBox = true;
+            frm.Show();
+        }
+        #endregion
+
+        #region "COMPRAS"
+        public static void Compras()
+        {
+            frmCompras frm = new frmCompras(frmPrincipal.Sesion);
+            frm.MdiParent = frmPrincipal;
+            frm.MaximizeBox = true;
+            frm.Show();
+        }
+
+        public static void CompraABM(System.Guid id = default)
+        {
+            frmCompraABM frm = new frmCompraABM(frmPrincipal.Sesion, id);
+            frm.MdiParent = frmPrincipal;
+            frm.MaximizeBox = true;
+            frm.Show();
+        }
+        #endregion
+
+        #region "RECEPCIONES"
+        public static void Recepciones()
+        {
+            frmRecepciones frm = new frmRecepciones(frmPrincipal.Sesion);
+            frm.MdiParent = frmPrincipal;
+            frm.MaximizeBox = true;
+            frm.Show();
+        }
+
+        public static void RecepcionABM(System.Guid id = default)
+        {
+            frmRecepcionABM frm = new frmRecepcionABM(frmPrincipal.Sesion, id);
             frm.MdiParent = frmPrincipal;
             frm.MaximizeBox = true;
             frm.Show();

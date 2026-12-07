@@ -53,11 +53,22 @@ namespace Services.DAL.Implementations.PlainText
         {
             try
             {
+                string carpeta = Path.GetDirectoryName(path);
+                if (!string.IsNullOrEmpty(carpeta))
+                    Directory.CreateDirectory(carpeta);
+
                 using (StreamWriter str = new StreamWriter(path, true))
                 {
                     str.WriteLine(message);
                 }
-            } catch { }
+            }
+            catch (Exception ex)
+            {
+                // El logger no puede romper la aplicación, pero tampoco debe fallar en silencio:
+                // se ve en la ventana Output de Visual Studio.
+                System.Diagnostics.Debug.WriteLine($"[LoggerRepository] No se pudo escribir el log en '{path}': {ex.Message}");
+                System.Diagnostics.Debug.WriteLine(message);
+            }
         }
     }
 }

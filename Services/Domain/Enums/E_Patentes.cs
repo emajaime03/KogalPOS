@@ -14,6 +14,8 @@ namespace Services.Domain.Enums
 
         #region COMPRAS
         Proveedores = 20,
+        Compras = 21,
+        Recepciones = 22,
         #endregion
 
         #region INVENTARIO

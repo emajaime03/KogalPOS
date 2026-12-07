@@ -22,6 +22,7 @@ namespace UI.Formularios.Base
         {
             this.pnlSuperior = new DevExpress.XtraEditors.PanelControl();
             this.sepSuperior = new System.Windows.Forms.Label();
+            this.flpBotoneraSuperior = new System.Windows.Forms.FlowLayoutPanel();
             this.btnRestaurar = new DevExpress.XtraEditors.SimpleButton();
             this.btnEliminar = new DevExpress.XtraEditors.SimpleButton();
             this.btnModificar = new DevExpress.XtraEditors.SimpleButton();
@@ -36,6 +37,7 @@ namespace UI.Formularios.Base
 
             ((System.ComponentModel.ISupportInitialize)(this.pnlSuperior)).BeginInit();
             this.pnlSuperior.SuspendLayout();
+            this.flpBotoneraSuperior.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.pnlInferior)).BeginInit();
             this.pnlInferior.SuspendLayout();
             this.tlpBotones.SuspendLayout();
@@ -45,10 +47,9 @@ namespace UI.Formularios.Base
             // pnlSuperior
             // 
             this.pnlSuperior.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
+            // El de Dock=Fill se agrega primero; el separador (Dock=Bottom) despues.
+            this.pnlSuperior.Controls.Add(this.flpBotoneraSuperior);
             this.pnlSuperior.Controls.Add(this.sepSuperior);
-            this.pnlSuperior.Controls.Add(this.btnRestaurar);
-            this.pnlSuperior.Controls.Add(this.btnEliminar);
-            this.pnlSuperior.Controls.Add(this.btnModificar);
             this.pnlSuperior.Dock = System.Windows.Forms.DockStyle.Top;
             this.pnlSuperior.Location = new System.Drawing.Point(0, 0);
             this.pnlSuperior.Name = "pnlSuperior";
@@ -63,31 +64,47 @@ namespace UI.Formularios.Base
             this.sepSuperior.Name = "sepSuperior";
             this.sepSuperior.Size = new System.Drawing.Size(977, 1);
             this.sepSuperior.TabIndex = 7;
-            // 
+            //
+            // flpBotoneraSuperior
+            //
+            // Con Padding izquierdo 12 y Margin derecho 4 en cada boton, los tres quedan
+            // en x=12/117/222: las mismas posiciones que tenian con Location absoluto.
+            this.flpBotoneraSuperior.Controls.Add(this.btnModificar);
+            this.flpBotoneraSuperior.Controls.Add(this.btnEliminar);
+            this.flpBotoneraSuperior.Controls.Add(this.btnRestaurar);
+            this.flpBotoneraSuperior.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.flpBotoneraSuperior.FlowDirection = System.Windows.Forms.FlowDirection.LeftToRight;
+            this.flpBotoneraSuperior.Location = new System.Drawing.Point(0, 0);
+            this.flpBotoneraSuperior.Name = "flpBotoneraSuperior";
+            this.flpBotoneraSuperior.Padding = new System.Windows.Forms.Padding(12, 12, 12, 10);
+            this.flpBotoneraSuperior.Size = new System.Drawing.Size(977, 54);
+            this.flpBotoneraSuperior.TabIndex = 3;
+            this.flpBotoneraSuperior.WrapContents = false;
+            //
             // btnModificar
-            // 
-            this.btnModificar.Location = new System.Drawing.Point(12, 12);
+            //
+            this.btnModificar.Margin = new System.Windows.Forms.Padding(0, 0, 4, 0);
             this.btnModificar.Name = "btnModificar";
             this.btnModificar.Size = new System.Drawing.Size(101, 32); // TU TAMAÑO ORIGINAL
             this.btnModificar.TabIndex = 4;
             this.btnModificar.Text = "Modificar";
-            // 
+            //
             // btnEliminar
-            // 
-            this.btnEliminar.Location = new System.Drawing.Point(117, 12);
+            //
+            this.btnEliminar.Margin = new System.Windows.Forms.Padding(0, 0, 4, 0);
             this.btnEliminar.Name = "btnEliminar";
             this.btnEliminar.Size = new System.Drawing.Size(101, 32); // TU TAMAÑO ORIGINAL
             this.btnEliminar.TabIndex = 5;
             this.btnEliminar.Text = "Eliminar";
-            // 
+            //
             // btnRestaurar
-            // 
-            this.btnRestaurar.Location = new System.Drawing.Point(222, 12);
+            //
+            this.btnRestaurar.Margin = new System.Windows.Forms.Padding(0, 0, 4, 0);
             this.btnRestaurar.Name = "btnRestaurar";
             this.btnRestaurar.Size = new System.Drawing.Size(101, 32); // TU TAMAÑO ORIGINAL
             this.btnRestaurar.TabIndex = 6;
             this.btnRestaurar.Text = "Restaurar";
-            // 
+            //
             // pnlInferior
             // 
             this.pnlInferior.BorderStyle = DevExpress.XtraEditors.Controls.BorderStyles.NoBorder;
@@ -166,6 +183,7 @@ namespace UI.Formularios.Base
 
             ((System.ComponentModel.ISupportInitialize)(this.pnlSuperior)).EndInit();
             this.pnlSuperior.ResumeLayout(false);
+            this.flpBotoneraSuperior.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.pnlInferior)).EndInit();
             this.pnlInferior.ResumeLayout(false);
             this.tlpBotones.ResumeLayout(false);
@@ -186,5 +204,6 @@ namespace UI.Formularios.Base
         protected System.Windows.Forms.Label sepSuperior;
         protected System.Windows.Forms.Label sepInferior;
         protected System.Windows.Forms.TableLayoutPanel tlpBotones;
+        protected System.Windows.Forms.FlowLayoutPanel flpBotoneraSuperior;
     }
 }

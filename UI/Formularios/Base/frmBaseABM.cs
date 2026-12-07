@@ -6,6 +6,7 @@ using Services.Domain.Enums;
 using Services.Facade.Extensions;
 using Services.Facade.Observer;
 using System;
+using System.Collections.Generic;
 using System.Windows.Forms;
 using UI.Helpers;
 
@@ -19,6 +20,17 @@ namespace UI.Formularios.Base
     public partial class frmBaseABM : IObserver
     {
         #region "PROPIEDADES"
+
+        /// <summary>
+        /// Botones agregados por las pantallas derivadas. Se guardan para retraducirlos
+        /// cuando cambia el idioma (la clave está en el Tag de cada uno).
+        /// </summary>
+        private readonly List<SimpleButton> _botonesPersonalizados = new List<SimpleButton>();
+
+        /// <summary>
+        /// Orden actual de la botonera inferior. Arranca con los dos botones del diseñador.
+        /// </summary>
+        private readonly List<SimpleButton> _botonesInferiores;
 
         /// <summary>
         /// Sesión del usuario actual del sistema.
@@ -89,6 +101,7 @@ namespace UI.Formularios.Base
         public frmBaseABM()
         {
             InitializeComponent();
+            _botonesInferiores = new List<SimpleButton> { btnAceptar, btnCancelar };
             ConfigurarEventosBase();
             FormSubject.Current.Attach(this);
         }
@@ -119,6 +132,12 @@ namespace UI.Formularios.Base
             btnRestaurar.Text = "Restaurar".Translate();
             btnAceptar.Text = "Aceptar".Translate();
             btnCancelar.Text = "Cancelar".Translate();
+
+            // Botones que agregó la pantalla derivada: la clave quedó guardada en el Tag.
+            foreach (var boton in _botonesPersonalizados)
+            {
+                boton.Text = ((string)boton.Tag).Translate();
+            }
         }
 
         /// <summary>
@@ -251,6 +270,51 @@ namespace UI.Formularios.Base
         }
 
         /// <summary>
+        /// Flujo estándar de guardado: valida, guarda, notifica y cierra (alta) o recarga
+        /// (modificación). Es el que ejecuta el botón Aceptar, y lo reutilizan las pantallas
+        /// que ofrecen variantes propias del guardado (por ejemplo "Aceptar y Enviar").
+        /// </summary>
+        /// <param name="accionPostGuardado">
+        /// Se ejecuta con el registro ya persistido, antes de cerrar o recargar.
+        /// </param>
+        /// <returns>True si se guardó correctamente</returns>
+        protected bool EjecutarGuardado(Action accionPostGuardado = null)
+        {
+            if (!ValidarDatos()) return false;
+
+            if (!GuardarDatos()) return false;
+
+            // Se captura antes de la acción extra: si ésta recarga la pantalla, TipoPantalla cambia.
+            bool eraNuevo = TipoPantalla == E_TipoPantalla.Nuevo;
+
+            XtraMessageBox.Show(
+                eraNuevo
+                    ? "Registro creado exitosamente".Translate()
+                    : "Registro modificado exitosamente".Translate(),
+                "Éxito".Translate(),
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+
+            if (accionPostGuardado != null)
+            {
+                accionPostGuardado();
+            }
+
+            NotificarCambio();
+
+            if (eraNuevo)
+            {
+                this.Close();
+            }
+            else
+            {
+                CargarDatos();
+            }
+
+            return true;
+        }
+
+        /// <summary>
         /// Notifica a los observadores que hubo un cambio
         /// </summary>
         protected void NotificarCambio()
@@ -260,6 +324,120 @@ namespace UI.Formularios.Base
             {
                 FormSubject.Current.Notify(formServiceValue.Value);
             }
+        }
+
+        #endregion
+
+        #region "BOTONES PERSONALIZADOS"
+
+        /// <summary>
+        /// Crea un botón con el estilo de la botonera superior (la de Modificar / Eliminar /
+        /// Restaurar) y lo inserta en la posición indicada.
+        /// </summary>
+        /// <param name="texto">Texto en español; se retraduce solo al cambiar el idioma.</param>
+        /// <param name="onClick">Handler del click.</param>
+        /// <param name="posicion">índice donde insertarlo; -1 (default) lo agrega al final.</param>
+        /// <returns>El botón creado, para que la pantalla controle su Enabled.</returns>
+        protected SimpleButton AgregarBotonSuperior(string texto, EventHandler onClick, int posicion = -1)
+        {
+            var boton = CrearBotonPersonalizado(texto, onClick);
+            // Se copia el tamaño de un botón del Designer: esos ya pasaron por el AutoScale del form
+            // (escala de Windows al 125%, 150%, etc.). Un tamaño fijo acá quedaría sin escalar,
+            // porque el botón se agrega después de InitializeComponent.
+            boton.Size = btnModificar.Size;
+            boton.Margin = btnModificar.Margin;
+            ButtonStyleHelper.AplicarEstiloOutlineSecundario(boton);
+
+            flpBotoneraSuperior.Controls.Add(boton);
+
+            if (posicion >= 0 && posicion < flpBotoneraSuperior.Controls.Count)
+            {
+                flpBotoneraSuperior.Controls.SetChildIndex(boton, posicion);
+            }
+
+            return boton;
+        }
+
+        /// <summary>
+        /// Crea un botón con el estilo de la botonera inferior (la de Aceptar / Cancelar) y lo
+        /// inserta en la posición indicada, redistribuyendo el ancho entre todas las columnas.
+        /// </summary>
+        /// <param name="texto">Texto en español; se retraduce solo al cambiar el idioma.</param>
+        /// <param name="onClick">Handler del click.</param>
+        /// <param name="posicion">índice donde insertarlo; -1 (default) lo agrega al final.</param>
+        /// <returns>El botón creado, para que la pantalla controle su Enabled.</returns>
+        protected SimpleButton AgregarBotonInferior(string texto, EventHandler onClick, int posicion = -1)
+        {
+            var boton = CrearBotonPersonalizado(texto, onClick);
+            boton.Dock = DockStyle.Fill;
+            ButtonStyleHelper.AplicarEstiloPrimario(boton);
+
+            if (posicion >= 0 && posicion < _botonesInferiores.Count)
+            {
+                _botonesInferiores.Insert(posicion, boton);
+            }
+            else
+            {
+                _botonesInferiores.Add(boton);
+            }
+
+            ReconstruirBotoneraInferior();
+
+            return boton;
+        }
+
+        /// <summary>
+        /// Crea el botón y lo registra para que ConfigurarTextos lo retraduzca.
+        /// La clave de traducción (el texto en español) queda guardada en el Tag.
+        /// </summary>
+        private SimpleButton CrearBotonPersonalizado(string texto, EventHandler onClick)
+        {
+            var boton = new SimpleButton
+            {
+                Name = "btn" + texto.Replace(" ", string.Empty),
+                Tag = texto,
+                Text = texto.Translate()
+            };
+
+            if (onClick != null)
+            {
+                boton.Click += onClick;
+            }
+
+            _botonesPersonalizados.Add(boton);
+
+            return boton;
+        }
+
+        /// <summary>
+        /// Reparte el ancho de la botonera inferior en partes iguales y reubica los botones
+        /// en el orden de _botonesInferiores.
+        /// </summary>
+        private void ReconstruirBotoneraInferior()
+        {
+            tlpBotones.SuspendLayout();
+
+            tlpBotones.Controls.Clear();
+            tlpBotones.ColumnStyles.Clear();
+            tlpBotones.ColumnCount = _botonesInferiores.Count;
+
+            for (int i = 0; i < _botonesInferiores.Count; i++)
+            {
+                tlpBotones.ColumnStyles.Add(
+                    new ColumnStyle(SizeType.Percent, 100f / _botonesInferiores.Count));
+
+                // Sin margen contra los bordes del panel; 5px de separación entre botones.
+                var boton = _botonesInferiores[i];
+                boton.Margin = new Padding(
+                    i == 0 ? 0 : 5,
+                    0,
+                    i == _botonesInferiores.Count - 1 ? 0 : 5,
+                    0);
+
+                tlpBotones.Controls.Add(boton, i, 0);
+            }
+
+            tlpBotones.ResumeLayout(true);
         }
 
         #endregion
@@ -374,29 +552,7 @@ namespace UI.Formularios.Base
 
         private void BtnAceptar_Click(object sender, EventArgs e)
         {
-            if (!ValidarDatos()) return;
-
-            if (GuardarDatos())
-            {
-                XtraMessageBox.Show(
-                    TipoPantalla == E_TipoPantalla.Nuevo
-                        ? "Registro creado exitosamente".Translate()
-                        : "Registro modificado exitosamente".Translate(),
-                    "Éxito".Translate(),
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
-
-                NotificarCambio();
-
-                if (TipoPantalla == E_TipoPantalla.Nuevo)
-                {
-                    this.Close();
-                }
-                else
-                {
-                    CargarDatos();
-                }
-            }
+            EjecutarGuardado();
         }
 
         private void BtnCancelar_Click(object sender, EventArgs e)
