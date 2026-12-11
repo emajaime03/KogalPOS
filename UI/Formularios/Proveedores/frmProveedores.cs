@@ -11,6 +11,12 @@ namespace UI.Formularios.Proveedores
     {
         public frmProveedores(Services.Domain.GlobalCliente sesion) : base(sesion)
         {
+            // El CUIT se guarda como 11 dígitos; en la grilla se muestra como en el ABM (XX-XXXXXXXX-X).
+            gridView.CustomColumnDisplayText += (s, e) =>
+            {
+                if (e.Column.FieldName == nameof(Proveedor.Cuit) && e.Value is string cuit && cuit.Length == 11)
+                    e.DisplayText = cuit.Substring(0, 2) + "-" + cuit.Substring(2, 8) + "-" + cuit.Substring(10, 1);
+            };
         }
 
         protected override void ConfigurarTextos()
@@ -25,6 +31,7 @@ namespace UI.Formularios.Proveedores
                 CrearColumna(nameof(Proveedor.IdProveedor), "ID", visible: false),
                 CrearColumna(nameof(Proveedor.Estado), "Estado".Translate()),
                 CrearColumna(nameof(Proveedor.Descripcion), "Descripción".Translate()),
+                CrearColumna(nameof(Proveedor.Cuit), "CUIT".Translate()),
                 CrearColumna(nameof(Proveedor.Email), "Email".Translate()),
                 CrearColumna(nameof(Proveedor.Celular), "Celular".Translate())
             );

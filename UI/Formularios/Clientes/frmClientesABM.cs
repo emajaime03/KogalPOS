@@ -1,11 +1,15 @@
 ﻿using BLL.Services;
 using DevExpress.XtraEditors;
 using Domain;
+using DevExpress.XtraEditors.Controls;
 using Domain.BLL;
+using Domain.DTOs;
 using Domain.Enums;
 using Services.Domain.Enums;
 using Services.Facade.Extensions;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using UI.Formularios.Base;
 using UI.Helpers;
 
@@ -17,11 +21,13 @@ namespace UI.Formularios.Clientes
         {
             InitializeComponent();
             CargarComboTipoDocumento();
+            CargarComboListaPrecio();
             InicializarFormulario();
 
             ControlFactory.ConfigurarLayoutItem(this.lciDescripcion, false);
             ControlFactory.ConfigurarLayoutItem(this.lciNroDocumento, false);
             ControlFactory.ConfigurarLayoutItem(this.lciTipoDocumento, false);
+            ControlFactory.ConfigurarLayoutItem(this.lciListaPrecio, false);
         }
 
         #region "METODOS PRIVADOS"
@@ -35,6 +41,39 @@ namespace UI.Formularios.Clientes
             }
         }
 
+        /// <summary>
+        /// Todas las listas activas, estén vigentes o no: la vigencia cambia con el tiempo y el POS
+        /// usa la predeterminada cuando la del cliente no está vigente. Vacío = usar la predeterminada.
+        /// </summary>
+        private void CargarComboListaPrecio()
+        {
+            var listas = ListasPreciosBLL.Current
+                .ObtenerLista(new ReqListaPreciosObtener(this.Sesion))
+                .ListaPrecios?
+                .Where(l => l.Estado == E_Estados.Activo)
+                .ToList() ?? new List<ListaPrecioDTO>();
+
+            lkpListaPrecio.Properties.DataSource = listas;
+            lkpListaPrecio.Properties.ValueMember = nameof(ListaPrecioDTO.IdListaPrecio);
+            lkpListaPrecio.Properties.DisplayMember = nameof(ListaPrecioDTO.Descripcion);
+            lkpListaPrecio.Properties.Columns.Clear();
+            lkpListaPrecio.Properties.Columns.Add(new LookUpColumnInfo(nameof(ListaPrecioDTO.Descripcion), "Lista de Precios".Translate()));
+            lkpListaPrecio.Properties.ShowHeader = false;
+            lkpListaPrecio.Properties.ShowFooter = false;
+
+            // Botón "quitar": vuelve a "usar la predeterminada".
+            lkpListaPrecio.ButtonClick += (s, e) =>
+            {
+                if (e.Button.Kind == ButtonPredefines.Delete && EsModoEdicion)
+                    lkpListaPrecio.EditValue = null;
+            };
+        }
+
+        private Guid? ListaPrecioSeleccionada()
+        {
+            return lkpListaPrecio.EditValue is Guid g && g != Guid.Empty ? g : (Guid?)null;
+        }
+
         #endregion
 
         #region "METODOS OVERRIDE"
@@ -46,6 +85,8 @@ namespace UI.Formularios.Clientes
             lciDescripcion.Text = "Descripción".Translate();
             lciNroDocumento.Text = "Nro Documento".Translate();
             lciTipoDocumento.Text = "Tipo Documento".Translate();
+            lciListaPrecio.Text = "Lista de Precios".Translate();
+            lkpListaPrecio.Properties.NullText = "Predeterminada".Translate();
         }
 
         protected override void CargarDatos()
@@ -54,6 +95,7 @@ namespace UI.Formularios.Clientes
             {
                 TipoPantalla = E_TipoPantalla.Nuevo;
                 cmbTipoDocumento.SelectedIndex = 0;
+                lkpListaPrecio.EditValue = null;
             }
             else
             {
@@ -64,6 +106,7 @@ namespace UI.Formularios.Clientes
                     txtDescripcion.Text = res.Cliente.Descripcion;
                     txtNroDocumento.Text = res.Cliente.NroDocumento;
                     cmbTipoDocumento.SelectedItem = res.Cliente.TipoDocumento;
+                    lkpListaPrecio.EditValue = res.Cliente.IdListaPrecio;
 
                     TipoPantalla = res.Cliente.Estado == E_Estados.Activo
                         ? E_TipoPantalla.Visualizar
@@ -98,12 +141,13 @@ namespace UI.Formularios.Clientes
                     {
                         Descripcion = txtDescripcion.Text.Trim(),
                         NroDocumento = txtNroDocumento.Text.Trim(),
-                        TipoDocumento = (E_TipoDocumento)cmbTipoDocumento.SelectedItem
+                        TipoDocumento = (E_TipoDocumento)cmbTipoDocumento.SelectedItem,
+                        IdListaPrecio = ListaPrecioSeleccionada()
                     }
                 };
 
                 var res = ClientesBLL.Current.Insertar(req);
-                return res.Success;
+                return InformarResultado(res);
             }
             else
             {
@@ -114,12 +158,13 @@ namespace UI.Formularios.Clientes
                         IdCliente = Id,
                         Descripcion = txtDescripcion.Text.Trim(),
                         NroDocumento = txtNroDocumento.Text.Trim(),
-                        TipoDocumento = (E_TipoDocumento)cmbTipoDocumento.SelectedItem
+                        TipoDocumento = (E_TipoDocumento)cmbTipoDocumento.SelectedItem,
+                        IdListaPrecio = ListaPrecioSeleccionada()
                     }
                 };
 
                 var res = ClientesBLL.Current.Modificar(req);
-                return res.Success;
+                return InformarResultado(res);
             }
         }
 
@@ -132,15 +177,15 @@ namespace UI.Formularios.Clientes
         protected override bool RestaurarRegistro()
         {
             var res = ClientesBLL.Current.Restaurar(new ReqClienteRestaurar(this.Sesion) { Id = Id });
-            return res.Success;
+            return InformarResultado(res);
         }
 
         protected override void OnTipoPantallaCambiado(E_TipoPantalla tipoPantalla)
         {
             ControlFactory.AplicarModo(
                 esEditable: EsModoEdicion,
-                textEdits: new[] { this.txtDescripcion, this.txtNroDocumento, this.cmbTipoDocumento },
-                itemsLayout: new[] { this.lciDescripcion, this.lciNroDocumento, this.lciTipoDocumento }
+                textEdits: new[] { this.txtDescripcion, this.txtNroDocumento, this.cmbTipoDocumento, this.lkpListaPrecio },
+                itemsLayout: new[] { this.lciDescripcion, this.lciNroDocumento, this.lciTipoDocumento, this.lciListaPrecio }
             );
         }
 

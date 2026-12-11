@@ -1,8 +1,12 @@
+using DAL.Contracts;
 using DAL.Factories;
 using Domain;
 using Domain.BLL;
 using Services.Domain.Enums;
+using Services.Facade.Extensions;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace BLL.Services
 {
@@ -54,16 +58,34 @@ namespace BLL.Services
         {
             ResClienteInsertar res = new ResClienteInsertar();
 
-            req.Cliente.IdCliente = Guid.NewGuid();
-            req.Cliente.Estado = E_Estados.Activo;
-
-            using (var context = BusinessFactory.UnitOfWork.Create())
+            try
             {
-                context.Repositories.ClienteRepository.Add(req.Cliente);
-                context.SaveChanges();
-                res.Cliente = req.Cliente;
-                res.Success = true;
-                res.Message = "Cliente creado exitosamente.";
+                req.Cliente.IdCliente = Guid.NewGuid();
+                req.Cliente.Estado = E_Estados.Activo;
+
+                using (var context = BusinessFactory.UnitOfWork.Create())
+                {
+                    string error = ValidarUnicidad(req.Cliente, context.Repositories.ClienteRepository.GetAll())
+                        ?? ValidarListaPrecio(req.Cliente, context.Repositories.ListaPrecioRepository);
+                    if (error != null)
+                    {
+                        res.Success = false;
+                        res.Message = error;
+                        return res;
+                    }
+
+                    context.Repositories.ClienteRepository.Add(req.Cliente);
+                    context.SaveChanges();
+                    res.Cliente = req.Cliente;
+                    res.Success = true;
+                    res.Message = "Cliente creado exitosamente.";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Success = false;
+                res.Message = "No se pudo crear el cliente.";
+                ex.Handle(this);
             }
 
             return res;
@@ -73,13 +95,31 @@ namespace BLL.Services
         {
             ResClienteModificar res = new ResClienteModificar();
 
-            using (var context = BusinessFactory.UnitOfWork.Create())
+            try
             {
-                context.Repositories.ClienteRepository.Update(req.Cliente);
-                context.SaveChanges();
-                res.Cliente = req.Cliente;
-                res.Success = true;
-                res.Message = "Cliente modificado exitosamente.";
+                using (var context = BusinessFactory.UnitOfWork.Create())
+                {
+                    string error = ValidarUnicidad(req.Cliente, context.Repositories.ClienteRepository.GetAll())
+                        ?? ValidarListaPrecio(req.Cliente, context.Repositories.ListaPrecioRepository);
+                    if (error != null)
+                    {
+                        res.Success = false;
+                        res.Message = error;
+                        return res;
+                    }
+
+                    context.Repositories.ClienteRepository.Update(req.Cliente);
+                    context.SaveChanges();
+                    res.Cliente = req.Cliente;
+                    res.Success = true;
+                    res.Message = "Cliente modificado exitosamente.";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Success = false;
+                res.Message = "No se pudo modificar el cliente.";
+                ex.Handle(this);
             }
 
             return res;
@@ -104,15 +144,92 @@ namespace BLL.Services
         {
             ResClienteRestaurar res = new ResClienteRestaurar();
 
-            using (var context = BusinessFactory.UnitOfWork.Create())
+            try
             {
-                context.Repositories.ClienteRepository.Restore(req.Id);
-                context.SaveChanges();
-                res.Success = true;
-                res.Message = "Cliente restaurado exitosamente.";
+                using (var context = BusinessFactory.UnitOfWork.Create())
+                {
+                    var clientes = context.Repositories.ClienteRepository.GetAll();
+                    var cliente = clientes.FirstOrDefault(c => c.IdCliente == req.Id);
+
+                    if (cliente == null)
+                    {
+                        res.Success = false;
+                        res.Message = "Cliente no encontrado.";
+                        return res;
+                    }
+
+                    // Mientras estuvo eliminado pudo haberse cargado otro cliente con el mismo documento.
+                    string error = ValidarUnicidad(cliente, clientes);
+                    if (error != null)
+                    {
+                        res.Success = false;
+                        res.Message = error;
+                        return res;
+                    }
+
+                    context.Repositories.ClienteRepository.Restore(req.Id);
+                    context.SaveChanges();
+                    res.Success = true;
+                    res.Message = "Cliente restaurado exitosamente.";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Success = false;
+                res.Message = "No se pudo restaurar el cliente.";
+                ex.Handle(this);
             }
 
             return res;
         }
+
+        #region "VALIDACIONES"
+
+        /// <summary>
+        /// Documento (tipo + número) único contra todos los clientes, activos e inactivos, salvo el propio.
+        /// Un cliente sin número de documento no se valida. Devuelve el mensaje de error, o null si no hay conflicto.
+        /// </summary>
+        private static string ValidarUnicidad(Cliente cliente, List<Cliente> clientes)
+        {
+            string documento = NormalizarDocumento(cliente.NroDocumento);
+            if (documento.Length == 0)
+                return null;
+
+            bool repetido = clientes.Any(c =>
+                c.IdCliente != cliente.IdCliente &&
+                c.TipoDocumento == cliente.TipoDocumento &&
+                NormalizarDocumento(c.NroDocumento) == documento);
+
+            return repetido ? "El documento ingresado ya existe" : null;
+        }
+
+        /// <summary>
+        /// Sólo para comparar: ignora puntos, guiones, espacios y mayúsculas ("45.238.802" = "45238802").
+        /// El documento se guarda tal como se ingresó.
+        /// </summary>
+        private static string NormalizarDocumento(string documento)
+        {
+            return new string((documento ?? string.Empty)
+                .Where(c => c != '.' && c != '-' && !char.IsWhiteSpace(c))
+                .ToArray())
+                .ToUpperInvariant();
+        }
+
+        /// <summary>
+        /// La lista de precios por defecto es opcional; si se indica, tiene que existir y estar activa.
+        /// Puede no estar vigente hoy: en ese caso el POS usa la predeterminada.
+        /// </summary>
+        private static string ValidarListaPrecio(Cliente cliente, IListaPreciosRepository listas)
+        {
+            if (!cliente.IdListaPrecio.HasValue)
+                return null;
+
+            var lista = listas.GetById(cliente.IdListaPrecio.Value);
+            return lista == null || lista.Estado != E_Estados.Activo
+                ? "La lista de precios seleccionada no existe o está eliminada."
+                : null;
+        }
+
+        #endregion
     }
 }

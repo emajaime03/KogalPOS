@@ -30,6 +30,7 @@ namespace DAL.Implementations.SqlServer.Mappers
             cliente.Descripcion = values[2].ToString();
             cliente.NroDocumento = values[3] != System.DBNull.Value ? values[3].ToString() : string.Empty;
             cliente.TipoDocumento = values[4] != System.DBNull.Value ? (E_TipoDocumento)values[4] : E_TipoDocumento.DNI;
+            cliente.IdListaPrecio = values[5] != System.DBNull.Value ? (System.Guid?)values[5] : null;
 
             return cliente;
         }

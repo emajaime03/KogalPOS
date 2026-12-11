@@ -10,6 +10,7 @@ namespace Domain
         public string Descripcion { get; set; }
         public string Email { get; set; }
         public string Celular { get; set; }
+        public string Cuit { get; set; }
 
         public Proveedor()
         {
@@ -18,6 +19,7 @@ namespace Domain
             Descripcion = string.Empty;
             Email = string.Empty;
             Celular = string.Empty;
+            Cuit = string.Empty;
         }
     }
 }

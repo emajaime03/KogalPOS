@@ -19,6 +19,7 @@ namespace UI.Formularios.Proveedores
 
             // 1. Estilizamos los "Labels" nativos del LayoutControl (false porque no son tÃ­tulos de secciÃ³n)
             ControlFactory.ConfigurarLayoutItem(this.lciDescripcion, false);
+            ControlFactory.ConfigurarLayoutItem(this.lciCuit, false);
             ControlFactory.ConfigurarLayoutItem(this.lciEmail, false);
             ControlFactory.ConfigurarLayoutItem(this.lciCelular, false);
 
@@ -31,6 +32,7 @@ namespace UI.Formularios.Proveedores
             base.ConfigurarTextos();
             this.Text = EsNuevo ? "Nuevo Proveedor".Translate() : "Detalle de Proveedor".Translate();
             lciDescripcion.Text = "Descripción".Translate();
+            lciCuit.Text = "CUIT".Translate();
             lciEmail.Text = "Email".Translate();
             lciCelular.Text = "Celular".Translate();
         }
@@ -48,6 +50,7 @@ namespace UI.Formularios.Proveedores
                 if (res.Success && res.Proveedor != null)
                 {
                     txtDescripcion.Text = res.Proveedor.Descripcion;
+                    txtCuit.EditValue = res.Proveedor.Cuit;
                     txtEmail.Text = res.Proveedor.Email;
                     txtCelular.Text = res.Proveedor.Celular;
 
@@ -71,6 +74,17 @@ namespace UI.Formularios.Proveedores
                 return false;
             }
 
+            if (string.IsNullOrWhiteSpace(ObtenerCuit()))
+            {
+                XtraMessageBox.Show(
+                    "El CUIT es obligatorio.".Translate(),
+                    "Validación".Translate(),
+                    System.Windows.Forms.MessageBoxButtons.OK,
+                    System.Windows.Forms.MessageBoxIcon.Warning);
+                txtCuit.Focus();
+                return false;
+            }
+
             return true;
         }
 
@@ -83,13 +97,14 @@ namespace UI.Formularios.Proveedores
                     Proveedor = new Proveedor
                     {
                         Descripcion = txtDescripcion.Text.Trim(),
+                        Cuit = ObtenerCuit(),
                         Email = txtEmail.Text.Trim(),
                         Celular = txtCelular.Text.Trim()
                     }
                 };
 
                 var res = ProveedoresBLL.Current.Insertar(req);
-                return res.Success;
+                return InformarResultado(res);
             }
             else
             {
@@ -99,13 +114,14 @@ namespace UI.Formularios.Proveedores
                     {
                         IdProveedor = Id,
                         Descripcion = txtDescripcion.Text.Trim(),
+                        Cuit = ObtenerCuit(),
                         Email = txtEmail.Text.Trim(),
                         Celular = txtCelular.Text.Trim()
                     }
                 };
 
                 var res = ProveedoresBLL.Current.Modificar(req);
-                return res.Success;
+                return InformarResultado(res);
             }
         }
 
@@ -118,21 +134,33 @@ namespace UI.Formularios.Proveedores
         protected override bool RestaurarRegistro()
         {
             var res = ProveedoresBLL.Current.Restaurar(new ReqProveedorRestaurar(this.Sesion) { Id = Id });
-            return res.Success;
+            return InformarResultado(res);
         }
 
         protected override void OnTipoPantallaCambiado(E_TipoPantalla tipoPantalla)
         {
             ControlFactory.AplicarModo(
                 EsModoEdicion, 
-                textEdits: new[] { this.txtDescripcion, this.txtEmail, this.txtCelular },
-                itemsLayout: new[] { this.lciDescripcion, this.lciEmail, this.lciCelular }
+                textEdits: new[] { this.txtDescripcion, this.txtCuit, this.txtEmail, this.txtCelular },
+                itemsLayout: new[] { this.lciDescripcion, this.lciCuit, this.lciEmail, this.lciCelular }
             );
         }
 
         protected override E_FormsServicesValues? GetFormServiceValue()
         {
             return E_FormsServicesValues.Proveedor;
+        }
+
+        #endregion
+
+        #region "HELPERS"
+
+        /// <summary>
+        /// La máscara guarda sólo los dígitos (sin guiones) en EditValue.
+        /// </summary>
+        private string ObtenerCuit()
+        {
+            return txtCuit.EditValue?.ToString().Trim() ?? string.Empty;
         }
 
         #endregion

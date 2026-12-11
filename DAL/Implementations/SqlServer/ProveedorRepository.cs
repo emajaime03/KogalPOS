@@ -18,8 +18,8 @@ namespace DAL.Implementations.SqlServer
 
         public void Add(Proveedor obj)
         {
-            string query = @"INSERT INTO Proveedores (IdProveedor, Descripcion, Email, Celular, Estado) 
-                             VALUES (@IdProveedor, @Descripcion, @Email, @Celular, @Estado)";
+            string query = @"INSERT INTO Proveedores (IdProveedor, Descripcion, Email, Celular, Cuit, Estado)
+                             VALUES (@IdProveedor, @Descripcion, @Email, @Celular, @Cuit, @Estado)";
 
             base.ExecuteNonQuery(query, CommandType.Text, new SqlParameter[]
             {
@@ -27,6 +27,7 @@ namespace DAL.Implementations.SqlServer
                 new SqlParameter("@Descripcion", obj.Descripcion),
                 new SqlParameter("@Email", (object)obj.Email ?? DBNull.Value),
                 new SqlParameter("@Celular", (object)obj.Celular ?? DBNull.Value),
+                new SqlParameter("@Cuit", string.IsNullOrEmpty(obj.Cuit) ? (object)DBNull.Value : obj.Cuit),
                 new SqlParameter("@Estado", (int)obj.Estado)
             });
         }
@@ -34,7 +35,7 @@ namespace DAL.Implementations.SqlServer
         public void Update(Proveedor obj)
         {
             string query = @"UPDATE Proveedores 
-                             SET Descripcion = @Descripcion, Email = @Email, Celular = @Celular, Estado = @Estado
+                             SET Descripcion = @Descripcion, Email = @Email, Celular = @Celular, Cuit = @Cuit, Estado = @Estado
                              WHERE IdProveedor = @IdProveedor";
 
             base.ExecuteNonQuery(query, CommandType.Text, new SqlParameter[]
@@ -43,6 +44,7 @@ namespace DAL.Implementations.SqlServer
                 new SqlParameter("@Descripcion", obj.Descripcion),
                 new SqlParameter("@Email", (object)obj.Email ?? DBNull.Value),
                 new SqlParameter("@Celular", (object)obj.Celular ?? DBNull.Value),
+                new SqlParameter("@Cuit", string.IsNullOrEmpty(obj.Cuit) ? (object)DBNull.Value : obj.Cuit),
                 new SqlParameter("@Estado", (int)obj.Estado)
             });
         }

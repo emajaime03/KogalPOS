@@ -51,6 +51,16 @@ namespace Services.BLL.Services
                         LoggerService.WriteLog(new Log("Error de seguridad en el login.", res.Usuario.UserName, TraceLevel.Warning));
                         return res;
                     }
+
+                    // Un usuario dado de baja (eliminación lógica) no puede iniciar sesión.
+                    if (res.Usuario.Estado != E_Estados.Activo)
+                    {
+                        LoggerService.WriteLog(new Log("Intento de login de un usuario inactivo.", res.Usuario.UserName, TraceLevel.Warning));
+                        res.Usuario = null;
+                        res.Success = false;
+                        res.Message = "El usuario está inactivo. Comuníquese con el administrador.";
+                        return res;
+                    }
                 }
                 else
                 {

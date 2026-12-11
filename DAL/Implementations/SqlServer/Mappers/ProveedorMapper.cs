@@ -29,6 +29,7 @@ namespace DAL.Implementations.SqlServer.Mappers
             proveedor.Descripcion = values[2].ToString();
             proveedor.Email = values[3] != System.DBNull.Value ? values[3].ToString() : string.Empty;
             proveedor.Celular = values[4] != System.DBNull.Value ? values[4].ToString() : string.Empty;
+            proveedor.Cuit = values[5] != System.DBNull.Value ? values[5].ToString() : string.Empty;
 
             return proveedor;
         }

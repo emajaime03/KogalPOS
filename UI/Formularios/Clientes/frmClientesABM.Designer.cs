@@ -24,10 +24,12 @@ namespace UI.Formularios.Clientes
             this.layoutControlHijo = new DevExpress.XtraLayout.LayoutControl();
             this.txtNroDocumento = new DevExpress.XtraEditors.TextEdit();
             this.cmbTipoDocumento = new DevExpress.XtraEditors.ComboBoxEdit();
+            this.lkpListaPrecio = new DevExpress.XtraEditors.LookUpEdit();
             this.RootHijo = new DevExpress.XtraLayout.LayoutControlGroup();
             this.lciDescripcion = new DevExpress.XtraLayout.LayoutControlItem();
             this.lciTipoDocumento = new DevExpress.XtraLayout.LayoutControlItem();
             this.lciNroDocumento = new DevExpress.XtraLayout.LayoutControlItem();
+            this.lciListaPrecio = new DevExpress.XtraLayout.LayoutControlItem();
             this.emptySpaceItem1 = new DevExpress.XtraLayout.EmptySpaceItem();
             this.emptySpaceItem2 = new DevExpress.XtraLayout.EmptySpaceItem();
             ((System.ComponentModel.ISupportInitialize)(this.pnlSuperior)).BeginInit();
@@ -40,10 +42,12 @@ namespace UI.Formularios.Clientes
             this.layoutControlHijo.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.txtNroDocumento.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.cmbTipoDocumento.Properties)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lkpListaPrecio.Properties)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.RootHijo)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lciDescripcion)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lciTipoDocumento)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.lciNroDocumento)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciListaPrecio)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem2)).BeginInit();
             this.SuspendLayout();
@@ -67,6 +71,7 @@ namespace UI.Formularios.Clientes
             this.layoutControlHijo.Controls.Add(this.txtDescripcion);
             this.layoutControlHijo.Controls.Add(this.txtNroDocumento);
             this.layoutControlHijo.Controls.Add(this.cmbTipoDocumento);
+            this.layoutControlHijo.Controls.Add(this.lkpListaPrecio);
             this.layoutControlHijo.Dock = System.Windows.Forms.DockStyle.Fill;
             this.layoutControlHijo.Location = new System.Drawing.Point(0, 0);
             this.layoutControlHijo.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
@@ -96,7 +101,20 @@ namespace UI.Formularios.Clientes
             this.cmbTipoDocumento.Size = new System.Drawing.Size(455, 22);
             this.cmbTipoDocumento.StyleController = this.layoutControlHijo;
             this.cmbTipoDocumento.TabIndex = 6;
-            // 
+            //
+            // lkpListaPrecio
+            //
+            this.lkpListaPrecio.Location = new System.Drawing.Point(113, 64);
+            this.lkpListaPrecio.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.lkpListaPrecio.Name = "lkpListaPrecio";
+            this.lkpListaPrecio.Properties.Buttons.AddRange(new DevExpress.XtraEditors.Controls.EditorButton[] {
+            new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Combo),
+            new DevExpress.XtraEditors.Controls.EditorButton(DevExpress.XtraEditors.Controls.ButtonPredefines.Delete)});
+            this.lkpListaPrecio.Properties.TextEditStyle = DevExpress.XtraEditors.Controls.TextEditStyles.DisableTextEditor;
+            this.lkpListaPrecio.Size = new System.Drawing.Size(1015, 22);
+            this.lkpListaPrecio.StyleController = this.layoutControlHijo;
+            this.lkpListaPrecio.TabIndex = 7;
+            //
             // RootHijo
             // 
             this.RootHijo.EnableIndentsWithoutBorders = DevExpress.Utils.DefaultBoolean.True;
@@ -105,6 +123,7 @@ namespace UI.Formularios.Clientes
             this.lciDescripcion,
             this.lciTipoDocumento,
             this.lciNroDocumento,
+            this.lciListaPrecio,
             this.emptySpaceItem1,
             this.emptySpaceItem2});
             this.RootHijo.Name = "RootHijo";
@@ -137,21 +156,30 @@ namespace UI.Formularios.Clientes
             this.lciNroDocumento.Size = new System.Drawing.Size(560, 26);
             this.lciNroDocumento.Text = "Nro Documento:";
             this.lciNroDocumento.TextSize = new System.Drawing.Size(98, 16);
-            // 
+            //
+            // lciListaPrecio
+            //
+            this.lciListaPrecio.Control = this.lkpListaPrecio;
+            this.lciListaPrecio.Location = new System.Drawing.Point(0, 52);
+            this.lciListaPrecio.Name = "lciListaPrecio";
+            this.lciListaPrecio.Size = new System.Drawing.Size(1120, 26);
+            this.lciListaPrecio.Text = "Lista de Precios:";
+            this.lciListaPrecio.TextSize = new System.Drawing.Size(98, 16);
+            //
             // emptySpaceItem1
             // 
             this.emptySpaceItem1.AllowHotTrack = false;
-            this.emptySpaceItem1.Location = new System.Drawing.Point(560, 52);
+            this.emptySpaceItem1.Location = new System.Drawing.Point(560, 78);
             this.emptySpaceItem1.Name = "emptySpaceItem1";
-            this.emptySpaceItem1.Size = new System.Drawing.Size(560, 453);
+            this.emptySpaceItem1.Size = new System.Drawing.Size(560, 427);
             this.emptySpaceItem1.TextSize = new System.Drawing.Size(0, 0);
             // 
             // emptySpaceItem2
             // 
             this.emptySpaceItem2.AllowHotTrack = false;
-            this.emptySpaceItem2.Location = new System.Drawing.Point(0, 52);
+            this.emptySpaceItem2.Location = new System.Drawing.Point(0, 78);
             this.emptySpaceItem2.Name = "emptySpaceItem2";
-            this.emptySpaceItem2.Size = new System.Drawing.Size(560, 453);
+            this.emptySpaceItem2.Size = new System.Drawing.Size(560, 427);
             this.emptySpaceItem2.TextSize = new System.Drawing.Size(0, 0);
             // 
             // frmClientesABM
@@ -175,10 +203,12 @@ namespace UI.Formularios.Clientes
             this.layoutControlHijo.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)(this.txtNroDocumento.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.cmbTipoDocumento.Properties)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lkpListaPrecio.Properties)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.RootHijo)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lciDescripcion)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lciTipoDocumento)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.lciNroDocumento)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.lciListaPrecio)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem1)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.emptySpaceItem2)).EndInit();
             this.ResumeLayout(false);
@@ -190,11 +220,13 @@ namespace UI.Formularios.Clientes
         private DevExpress.XtraEditors.TextEdit txtDescripcion;
         private DevExpress.XtraEditors.TextEdit txtNroDocumento;
         private DevExpress.XtraEditors.ComboBoxEdit cmbTipoDocumento;
+        private DevExpress.XtraEditors.LookUpEdit lkpListaPrecio;
         private DevExpress.XtraLayout.LayoutControl layoutControlHijo;
         private DevExpress.XtraLayout.LayoutControlGroup RootHijo;
         private DevExpress.XtraLayout.LayoutControlItem lciDescripcion;
         private DevExpress.XtraLayout.LayoutControlItem lciNroDocumento;
         private DevExpress.XtraLayout.LayoutControlItem lciTipoDocumento;
+        private DevExpress.XtraLayout.LayoutControlItem lciListaPrecio;
         private DevExpress.XtraLayout.EmptySpaceItem emptySpaceItem1;
         private DevExpress.XtraLayout.EmptySpaceItem emptySpaceItem2;
     }

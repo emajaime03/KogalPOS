@@ -18,8 +18,8 @@ namespace DAL.Implementations.SqlServer
 
         public void Add(Cliente obj)
         {
-            string query = @"INSERT INTO Clientes (IdCliente, Descripcion, NroDocumento, TipoDocumento, Estado) 
-                             VALUES (@IdCliente, @Descripcion, @NroDocumento, @TipoDocumento, @Estado)";
+            string query = @"INSERT INTO Clientes (IdCliente, Descripcion, NroDocumento, TipoDocumento, IdListaPrecio, Estado)
+                             VALUES (@IdCliente, @Descripcion, @NroDocumento, @TipoDocumento, @IdListaPrecio, @Estado)";
 
             base.ExecuteNonQuery(query, CommandType.Text, new SqlParameter[]
             {
@@ -27,6 +27,7 @@ namespace DAL.Implementations.SqlServer
                 new SqlParameter("@Descripcion", obj.Descripcion),
                 new SqlParameter("@NroDocumento", (object)obj.NroDocumento ?? DBNull.Value),
                 new SqlParameter("@TipoDocumento", (int)obj.TipoDocumento),
+                new SqlParameter("@IdListaPrecio", (object)obj.IdListaPrecio ?? DBNull.Value),
                 new SqlParameter("@Estado", (int)obj.Estado)
             });
         }
@@ -34,7 +35,7 @@ namespace DAL.Implementations.SqlServer
         public void Update(Cliente obj)
         {
             string query = @"UPDATE Clientes 
-                             SET Descripcion = @Descripcion, NroDocumento = @NroDocumento, TipoDocumento = @TipoDocumento, Estado = @Estado
+                             SET Descripcion = @Descripcion, NroDocumento = @NroDocumento, TipoDocumento = @TipoDocumento, IdListaPrecio = @IdListaPrecio, Estado = @Estado
                              WHERE IdCliente = @IdCliente";
 
             base.ExecuteNonQuery(query, CommandType.Text, new SqlParameter[]
@@ -43,6 +44,7 @@ namespace DAL.Implementations.SqlServer
                 new SqlParameter("@Descripcion", obj.Descripcion),
                 new SqlParameter("@NroDocumento", (object)obj.NroDocumento ?? DBNull.Value),
                 new SqlParameter("@TipoDocumento", (int)obj.TipoDocumento),
+                new SqlParameter("@IdListaPrecio", (object)obj.IdListaPrecio ?? DBNull.Value),
                 new SqlParameter("@Estado", (int)obj.Estado)
             });
         }

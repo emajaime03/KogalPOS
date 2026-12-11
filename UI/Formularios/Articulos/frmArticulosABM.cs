@@ -171,7 +171,7 @@ namespace UI.Formularios.Articulos
                 };
 
                 var res = ArticulosBLL.Current.Insertar(req);
-                return res.Success;
+                return InformarResultado(res);
             }
             else
             {
@@ -184,7 +184,7 @@ namespace UI.Formularios.Articulos
                     IdsCatalogos = idsSeleccionados
                 };
                 var res = ArticulosBLL.Current.Modificar(req);
-                return res.Success;
+                return InformarResultado(res);
             }
         }
 
@@ -197,7 +197,7 @@ namespace UI.Formularios.Articulos
         protected override bool RestaurarRegistro()
         {
             var res = ArticulosBLL.Current.Restaurar(new ReqArticuloRestaurar(this.Sesion) { Id = Id });
-            return res.Success;
+            return InformarResultado(res);
         }
 
         protected override void OnTipoPantallaCambiado(E_TipoPantalla tipoPantalla)

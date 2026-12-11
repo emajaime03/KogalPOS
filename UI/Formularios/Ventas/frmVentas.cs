@@ -35,6 +35,7 @@ namespace UI.Formularios.Ventas
         private BindingList<VentaItemDTO> CarritoBinding { get; set; }
         private List<Catalogo> _catalogos = new List<Catalogo>();
         private Dictionary<Guid, decimal> _precios = new Dictionary<Guid, decimal>();
+        private bool _asignandoCliente = false;
         private Catalogo _catalogoActual;
 
         // Paleta para los círculos de iniciales.
@@ -82,6 +83,7 @@ namespace UI.Formularios.Ventas
         {
             this.Load += (s, e) => this.WindowState = FormWindowState.Maximized;
             lkpListaPrecio.EditValueChanged += LkpListaPrecio_EditValueChanged;
+            lkpCliente.EditValueChanged += (s, e) => { if (!_asignandoCliente) AplicarListaDelCliente(); };
             gvCarrito.CellValueChanged += GvCarrito_CellValueChanged;
             gvCarrito.RowStyle += GvCarrito_RowStyle;
             btnNuevoCliente.Click += (s, e) => FormulariosManager.ClientesABM();
@@ -223,7 +225,46 @@ namespace UI.Formularios.Ventas
             lkpCliente.Properties.NullText = "Consumidor Final".Translate();
             lkpCliente.Properties.Columns.Clear();
             lkpCliente.Properties.Columns.Add(new LookUpColumnInfo(nameof(Cliente.Descripcion), "Cliente".Translate()));
-            lkpCliente.EditValue = null;
+            AsignarClienteSinCambiarLista(null);
+        }
+
+        /// <summary>
+        /// Cambia el cliente desde código (recargas de pantalla) sin tocar la lista de precios:
+        /// la lista del cliente sólo se aplica cuando el usuario elige el cliente.
+        /// </summary>
+        private void AsignarClienteSinCambiarLista(object idCliente)
+        {
+            _asignandoCliente = true;
+            try { lkpCliente.EditValue = idCliente; }
+            finally { _asignandoCliente = false; }
+        }
+
+        private static ListaPrecioDTO ListaPredeterminada(List<ListaPrecioDTO> listas)
+        {
+            return listas.FirstOrDefault(l => l.EsPredeterminada) ?? listas.FirstOrDefault();
+        }
+
+        /// <summary>
+        /// Al elegir un cliente se pone su lista de precios si está vigente. Si no tiene, si no está
+        /// vigente o si se vuelve a Consumidor Final, se pone la predeterminada (aunque el vendedor
+        /// la haya cambiado a mano). Cambiar la lista recalcula los precios del carrito.
+        /// </summary>
+        private void AplicarListaDelCliente()
+        {
+            var listas = lkpListaPrecio.Properties.DataSource as List<ListaPrecioDTO> ?? new List<ListaPrecioDTO>();
+
+            Guid? idListaCliente = null;
+            if (ClienteSeleccionadoId.HasValue)
+            {
+                var clientes = lkpCliente.Properties.DataSource as List<Cliente>;
+                idListaCliente = clientes?.FirstOrDefault(c => c.IdCliente == ClienteSeleccionadoId.Value)?.IdListaPrecio;
+            }
+
+            var lista = listas.FirstOrDefault(l => idListaCliente.HasValue && l.IdListaPrecio == idListaCliente.Value)
+                ?? ListaPredeterminada(listas);
+
+            if (lista != null && !Equals(lkpListaPrecio.EditValue, lista.IdListaPrecio))
+                lkpListaPrecio.EditValue = lista.IdListaPrecio; // dispara EditValueChanged -> recalcula precios
         }
 
         private void CargarListasPrecios()
@@ -238,7 +279,7 @@ namespace UI.Formularios.Ventas
             lkpListaPrecio.Properties.Columns.Clear();
             lkpListaPrecio.Properties.Columns.Add(new LookUpColumnInfo(nameof(ListaPrecioDTO.Descripcion), "Lista de Precios".Translate()));
 
-            var predeterminada = listas.FirstOrDefault(l => l.EsPredeterminada) ?? listas.FirstOrDefault();
+            var predeterminada = ListaPredeterminada(listas);
             if (predeterminada != null)
                 lkpListaPrecio.EditValue = predeterminada.IdListaPrecio; // dispara EditValueChanged -> carga precios
         }
@@ -719,7 +760,7 @@ namespace UI.Formularios.Ventas
             var listaSel = ListaSeleccionadaId;
 
             CargarClientes();
-            lkpCliente.EditValue = clienteSel;
+            AsignarClienteSinCambiarLista(clienteSel);
 
             CargarPrecios(listaSel);
             RefrescarStockCarrito();
@@ -770,7 +811,7 @@ namespace UI.Formularios.Ventas
             {
                 var seleccionado = lkpCliente.EditValue;
                 CargarClientes();
-                lkpCliente.EditValue = seleccionado;
+                AsignarClienteSinCambiarLista(seleccionado);
             }
         }
 

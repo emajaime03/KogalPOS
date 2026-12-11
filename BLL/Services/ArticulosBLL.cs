@@ -2,6 +2,7 @@ using DAL.Factories;
 using Domain;
 using Domain.BLL;
 using Services.Domain.Enums;
+using Services.Facade.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -123,20 +124,37 @@ namespace BLL.Services
         {
             ResArticuloInsertar res = new ResArticuloInsertar();
 
-            req.Articulo.IdArticulo = Guid.NewGuid();
-            req.Articulo.Estado = E_Estados.Activo;
-            req.Articulo.StockActual = 0;
-
-            using (var context = BusinessFactory.UnitOfWork.Create())
+            try
             {
-                context.Repositories.ArticuloRepository.Add(req.Articulo);
-                context.Repositories.CatalogoRepository.ReasignarCatalogosDeArticulo(
-                    req.Articulo.IdArticulo,
-                    req.IdsCatalogos ?? new System.Collections.Generic.List<Guid>());
-                context.SaveChanges();
-                res.Articulo = req.Articulo;
-                res.Success = true;
-                res.Message = "Artículo creado exitosamente.";
+                req.Articulo.IdArticulo = Guid.NewGuid();
+                req.Articulo.Estado = E_Estados.Activo;
+                req.Articulo.StockActual = 0;
+
+                using (var context = BusinessFactory.UnitOfWork.Create())
+                {
+                    string error = ValidarUnicidad(req.Articulo, context.Repositories.ArticuloRepository.GetAll());
+                    if (error != null)
+                    {
+                        res.Success = false;
+                        res.Message = error;
+                        return res;
+                    }
+
+                    context.Repositories.ArticuloRepository.Add(req.Articulo);
+                    context.Repositories.CatalogoRepository.ReasignarCatalogosDeArticulo(
+                        req.Articulo.IdArticulo,
+                        req.IdsCatalogos ?? new System.Collections.Generic.List<Guid>());
+                    context.SaveChanges();
+                    res.Articulo = req.Articulo;
+                    res.Success = true;
+                    res.Message = "Artículo creado exitosamente.";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Success = false;
+                res.Message = "No se pudo crear el artículo.";
+                ex.Handle(this);
             }
 
             return res;
@@ -146,16 +164,33 @@ namespace BLL.Services
         {
             ResArticuloModificar res = new ResArticuloModificar();
 
-            using (var context = BusinessFactory.UnitOfWork.Create())
+            try
             {
-                context.Repositories.ArticuloRepository.Update(req.Articulo);
-                context.Repositories.CatalogoRepository.ReasignarCatalogosDeArticulo(
-                    req.Articulo.IdArticulo,
-                    req.IdsCatalogos ?? new System.Collections.Generic.List<Guid>());
-                context.SaveChanges();
-                res.Articulo = req.Articulo;
-                res.Success = true;
-                res.Message = "Artículo modificado exitosamente.";
+                using (var context = BusinessFactory.UnitOfWork.Create())
+                {
+                    string error = ValidarUnicidad(req.Articulo, context.Repositories.ArticuloRepository.GetAll());
+                    if (error != null)
+                    {
+                        res.Success = false;
+                        res.Message = error;
+                        return res;
+                    }
+
+                    context.Repositories.ArticuloRepository.Update(req.Articulo);
+                    context.Repositories.CatalogoRepository.ReasignarCatalogosDeArticulo(
+                        req.Articulo.IdArticulo,
+                        req.IdsCatalogos ?? new System.Collections.Generic.List<Guid>());
+                    context.SaveChanges();
+                    res.Articulo = req.Articulo;
+                    res.Success = true;
+                    res.Message = "Artículo modificado exitosamente.";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Success = false;
+                res.Message = "No se pudo modificar el artículo.";
+                ex.Handle(this);
             }
 
             return res;
@@ -180,15 +215,64 @@ namespace BLL.Services
         {
             ResArticuloRestaurar res = new ResArticuloRestaurar();
 
-            using (var context = BusinessFactory.UnitOfWork.Create())
+            try
             {
-                context.Repositories.ArticuloRepository.Restore(req.Id);
-                context.SaveChanges();
-                res.Success = true;
-                res.Message = "Artículo restaurado exitosamente.";
+                using (var context = BusinessFactory.UnitOfWork.Create())
+                {
+                    var articulos = context.Repositories.ArticuloRepository.GetAll();
+                    var articulo = articulos.FirstOrDefault(a => a.IdArticulo == req.Id);
+
+                    if (articulo == null)
+                    {
+                        res.Success = false;
+                        res.Message = "Artículo no encontrado.";
+                        return res;
+                    }
+
+                    // Mientras estuvo eliminado pudo haberse cargado otro artículo con el mismo código.
+                    string error = ValidarUnicidad(articulo, articulos);
+                    if (error != null)
+                    {
+                        res.Success = false;
+                        res.Message = error;
+                        return res;
+                    }
+
+                    context.Repositories.ArticuloRepository.Restore(req.Id);
+                    context.SaveChanges();
+                    res.Success = true;
+                    res.Message = "Artículo restaurado exitosamente.";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Success = false;
+                res.Message = "No se pudo restaurar el artículo.";
+                ex.Handle(this);
             }
 
             return res;
         }
+
+        #region "VALIDACIONES"
+
+        /// <summary>
+        /// Código único (sin distinguir mayúsculas ni espacios en los extremos) contra todos los
+        /// artículos, activos e inactivos, salvo el propio. Devuelve el mensaje de error, o null si no hay conflicto.
+        /// </summary>
+        private static string ValidarUnicidad(Articulo articulo, List<Articulo> articulos)
+        {
+            string codigo = (articulo.Codigo ?? string.Empty).Trim();
+            if (codigo.Length == 0)
+                return null;
+
+            bool repetido = articulos.Any(a =>
+                a.IdArticulo != articulo.IdArticulo &&
+                string.Equals((a.Codigo ?? string.Empty).Trim(), codigo, StringComparison.OrdinalIgnoreCase));
+
+            return repetido ? "Ya existe un artículo con ese código." : null;
+        }
+
+        #endregion
     }
 }

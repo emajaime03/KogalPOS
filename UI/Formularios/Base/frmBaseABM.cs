@@ -2,6 +2,7 @@
 using DevExpress.XtraGrid.Views.Grid;
 using DevExpress.XtraLayout;
 using Services.Domain;
+using Services.Domain.BLL.Base;
 using Services.Domain.Enums;
 using Services.Facade.Extensions;
 using Services.Facade.Observer;
@@ -326,6 +327,24 @@ namespace UI.Formularios.Base
             }
         }
 
+        /// <summary>
+        /// Si la BLL rechazó la operación (validación de negocio o error), muestra su mensaje.
+        /// Devuelve el resultado para usarlo directamente en GuardarDatos, EliminarRegistro o RestaurarRegistro.
+        /// </summary>
+        protected bool InformarResultado(ResBase res)
+        {
+            if (!res.Success)
+            {
+                XtraMessageBox.Show(
+                    res.Message.Translate(),
+                    "Validación".Translate(),
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+            }
+
+            return res.Success;
+        }
+
         #endregion
 
         #region "BOTONES PERSONALIZADOS"
@@ -507,7 +526,7 @@ namespace UI.Formularios.Base
         private void BtnEliminar_Click(object sender, EventArgs e)
         {
             var result = XtraMessageBox.Show(
-                "¿está seguro que desea eliminar este registro?".Translate(),
+                "¿Está seguro que desea eliminar este registro?".Translate(),
                 "Confirmar eliminación".Translate(),
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question);
@@ -530,7 +549,7 @@ namespace UI.Formularios.Base
         private void BtnRestaurar_Click(object sender, EventArgs e)
         {
             var result = XtraMessageBox.Show(
-                "¿está seguro que desea restaurar este registro?".Translate(),
+                "¿Está seguro que desea restaurar este registro?".Translate(),
                 "Confirmar restauración".Translate(),
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question);

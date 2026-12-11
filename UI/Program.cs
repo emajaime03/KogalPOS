@@ -39,6 +39,9 @@ namespace UI
                 // Configurar fuente predeterminada para controles DevExpress
                 DevExpress.XtraEditors.WindowsFormsSettings.DefaultFont = FontHelper.FuenteBase;
 
+                // Idioma inicial: español. Sin esto se usaría el idioma de Windows.
+                LanguageService.CambiarIdioma("es-MX");
+
                 // Sincronizo todas las patentes del enum a la base de datos
                 PatentesBLL.Current.Sincronizar(new ReqPatentesSincronizar(null));
 
