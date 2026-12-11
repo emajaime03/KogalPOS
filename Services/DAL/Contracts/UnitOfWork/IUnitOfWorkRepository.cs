@@ -17,5 +17,6 @@ namespace Services.DAL.Contracts.UnitOfWork
         IJoinRepository<Familia> FamiliaPatenteRepository { get; }
         IPatenteRepository<Patente> PatenteRepository { get; }
         ISystemRepository SystemRepository { get; }
+        IBitacoraRepository BitacoraRepository { get; }
     }
 }

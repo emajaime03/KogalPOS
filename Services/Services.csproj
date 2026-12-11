@@ -80,7 +80,15 @@
     <Compile Include="DAL\Implementations\SqlServer\UsuarioPatenteRepository.cs" />
     <Compile Include="DAL\Implementations\SqlServer\FamiliaPatenteRepository.cs" />
     <Compile Include="DAL\Implementations\SqlServer\FamiliaRepository.cs" />
-    <Compile Include="DAL\Implementations\SqlServer\LoggerRepository.cs" />
+    <Compile Include="DAL\Implementations\SqlServer\BitacoraRepository.cs" />
+    <Compile Include="DAL\Implementations\SqlServer\Mappers\BitacoraMapper.cs" />
+    <Compile Include="DAL\Contracts\IBitacoraRepository.cs" />
+    <Compile Include="BLL\Services\BitacoraBLL.cs" />
+    <Compile Include="Facade\BitacoraService.cs" />
+    <Compile Include="Domain\Bitacora.cs" />
+    <Compile Include="Domain\BLL\ReqResBitacora.cs" />
+    <Compile Include="Domain\Enums\E_ModulosBitacora.cs" />
+    <Compile Include="Domain\Enums\E_AccionesBitacora.cs" />
     <Compile Include="DAL\Implementations\PlainText\LanguageRepository.cs" />
     <Compile Include="DAL\Implementations\SqlServer\Mappers\UsuarioMapper.cs" />
     <Compile Include="DAL\Implementations\SqlServer\Mappers\FamiliaMapper.cs" />

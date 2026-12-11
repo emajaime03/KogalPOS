@@ -74,6 +74,9 @@ namespace UI
                             Application.Run(principal);
                         }
 
+                        // Cubre "Cerrar sesión", "Salir" y el cierre de la ventana principal.
+                        UsuarioBLL.Current.CerrarSesion(usuario.UserName);
+
                         // Si no se cerró sesión, salir del ciclo
                         if (!CerrarSesion)
                         {

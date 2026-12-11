@@ -4,6 +4,7 @@ using UI.Formularios.Administrador.Patentes;
 using UI.Formularios.Administrador.Familias;
 using UI.Formularios.Administrador.Usuarios;
 using UI.Formularios.Administrador.BackupRestore;
+using UI.Formularios.Administrador.Bitacora;
 using UI.Formularios.Proveedores;
 using UI.Formularios.Articulos;
 using UI.Formularios.Clientes;
@@ -73,6 +74,16 @@ namespace UI.Formularios
             frmBackupRestore frm = new frmBackupRestore(frmPrincipal.Sesion);
             frm.MdiParent = frmPrincipal;
             frm.MaximizeBox = false; // Es un diÃ¡logo pequeÃ±o
+            frm.Show();
+        }
+        #endregion
+
+        #region "BITACORA"
+        public static void Bitacora()
+        {
+            frmBitacora frm = new frmBitacora(frmPrincipal.Sesion);
+            frm.MdiParent = frmPrincipal;
+            frm.MaximizeBox = true;
             frm.Show();
         }
         #endregion

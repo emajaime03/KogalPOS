@@ -3,6 +3,7 @@ using DAL.Factories;
 using Domain;
 using Domain.BLL;
 using Services.Domain.Enums;
+using Services.Facade;
 using Services.Facade.Extensions;
 using System;
 using System.Collections.Generic;
@@ -79,6 +80,9 @@ namespace BLL.Services
                     res.Cliente = req.Cliente;
                     res.Success = true;
                     res.Message = "Cliente creado exitosamente.";
+
+                    BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Clientes, E_AccionesBitacora.Alta,
+                        $"Cliente '{req.Cliente.Descripcion}' ({req.Cliente.TipoDocumento} {req.Cliente.NroDocumento})");
                 }
             }
             catch (Exception ex)
@@ -113,6 +117,9 @@ namespace BLL.Services
                     res.Cliente = req.Cliente;
                     res.Success = true;
                     res.Message = "Cliente modificado exitosamente.";
+
+                    BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Clientes, E_AccionesBitacora.Modificacion,
+                        $"Cliente '{req.Cliente.Descripcion}' ({req.Cliente.TipoDocumento} {req.Cliente.NroDocumento})");
                 }
             }
             catch (Exception ex)
@@ -131,10 +138,15 @@ namespace BLL.Services
 
             using (var context = BusinessFactory.UnitOfWork.Create())
             {
+                var cliente = context.Repositories.ClienteRepository.GetById(req.Id);
+
                 context.Repositories.ClienteRepository.Remove(req.Id);
                 context.SaveChanges();
                 res.Success = true;
                 res.Message = "Cliente eliminado exitosamente.";
+
+                BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Clientes, E_AccionesBitacora.Baja,
+                    $"Cliente '{cliente?.Descripcion}' ({cliente?.TipoDocumento} {cliente?.NroDocumento})");
             }
 
             return res;
@@ -171,6 +183,9 @@ namespace BLL.Services
                     context.SaveChanges();
                     res.Success = true;
                     res.Message = "Cliente restaurado exitosamente.";
+
+                    BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Clientes, E_AccionesBitacora.Restauracion,
+                        $"Cliente '{cliente.Descripcion}' ({cliente.TipoDocumento} {cliente.NroDocumento})");
                 }
             }
             catch (Exception ex)

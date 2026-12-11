@@ -48,14 +48,16 @@ namespace Services.BLL.Services
                     {
                         res.Success = false;
                         res.Message = "Ha ocurrido un error de seguridad, por favor comunicar a soporte.";
-                        LoggerService.WriteLog(new Log("Error de seguridad en el login.", res.Usuario.UserName, TraceLevel.Warning));
+                        BitacoraService.Registrar(res.Usuario.UserName, E_ModulosBitacora.Seguridad, E_AccionesBitacora.ErrorIntegridad,
+                            "Error de integridad (DVH) en el registro del usuario al iniciar sesión.", TraceLevel.Error);
                         return res;
                     }
 
                     // Un usuario dado de baja (eliminación lógica) no puede iniciar sesión.
                     if (res.Usuario.Estado != E_Estados.Activo)
                     {
-                        LoggerService.WriteLog(new Log("Intento de login de un usuario inactivo.", res.Usuario.UserName, TraceLevel.Warning));
+                        BitacoraService.Registrar(res.Usuario.UserName, E_ModulosBitacora.Seguridad, E_AccionesBitacora.LoginFallido,
+                            "Intento de inicio de sesión de un usuario inactivo.", TraceLevel.Warning);
                         res.Usuario = null;
                         res.Success = false;
                         res.Message = "El usuario está inactivo. Comuníquese con el administrador.";
@@ -66,16 +68,26 @@ namespace Services.BLL.Services
                 {
                     res.Success = false;
                     res.Message = "Usuario o contraseña incorrectos.";
+                    BitacoraService.Registrar(req.Username, E_ModulosBitacora.Seguridad, E_AccionesBitacora.LoginFallido,
+                        "Usuario o contraseña incorrectos.", TraceLevel.Warning);
                     return res;
                 }
 
-                LoggerService.WriteLog(new Log("Login exitoso.", res.Usuario.UserName, TraceLevel.Info));
-
-
-                    
+                BitacoraService.Registrar(res.Usuario.UserName, E_ModulosBitacora.Seguridad, E_AccionesBitacora.Login,
+                    "Inicio de sesión.");
             }
 
             return res;
+        }
+
+        /// <summary>
+        /// Registra en la bitácora el cierre de sesión (Cerrar sesión, Salir o cierre de la ventana principal).
+        /// Recibe el nombre y no la sesión porque "Cerrar sesión" limpia sesion.UsuarioLogin antes de cerrar.
+        /// </summary>
+        public void CerrarSesion(string userName)
+        {
+            BitacoraService.Registrar(userName, E_ModulosBitacora.Seguridad, E_AccionesBitacora.CierreSesion,
+                "Cierre de sesión.");
         }
         #endregion
 
@@ -181,7 +193,8 @@ namespace Services.BLL.Services
                 res.Success = true;
                 res.Message = "Usuario creado exitosamente";
 
-                LoggerService.WriteLog(new Log($"Usuario '{req.Usuario.UserName}' creado.", sesion?.UsuarioLogin?.UserName ?? "Sistema", TraceLevel.Info));
+                BitacoraService.Registrar(sesion, E_ModulosBitacora.Usuarios, E_AccionesBitacora.Alta,
+                    $"Usuario '{req.Usuario.UserName}'");
             }
 
             return res;
@@ -251,7 +264,8 @@ namespace Services.BLL.Services
                 res.Success = true;
                 res.Message = "Usuario modificado exitosamente";
 
-                LoggerService.WriteLog(new Log($"Usuario '{req.Usuario.UserName}' modificado.", sesion?.UsuarioLogin?.UserName ?? "Sistema", TraceLevel.Info));
+                BitacoraService.Registrar(sesion, E_ModulosBitacora.Usuarios, E_AccionesBitacora.Modificacion,
+                    $"Usuario '{req.Usuario.UserName}'");
             }
 
             return res;
@@ -289,7 +303,8 @@ namespace Services.BLL.Services
                 res.Success = true;
                 res.Message = "Usuario eliminado exitosamente";
 
-                LoggerService.WriteLog(new Log($"Usuario '{usuario?.UserName}' eliminado.", sesion?.UsuarioLogin?.UserName ?? "Sistema", TraceLevel.Info));
+                BitacoraService.Registrar(sesion, E_ModulosBitacora.Usuarios, E_AccionesBitacora.Baja,
+                    $"Usuario '{usuario?.UserName}'");
             }
 
             return res;
@@ -318,7 +333,8 @@ namespace Services.BLL.Services
                 res.Success = true;
                 res.Message = "Usuario restaurado exitosamente";
 
-                LoggerService.WriteLog(new Log($"Usuario '{usuario?.UserName}' restaurado.", sesion?.UsuarioLogin?.UserName ?? "Sistema", TraceLevel.Info));
+                BitacoraService.Registrar(sesion, E_ModulosBitacora.Usuarios, E_AccionesBitacora.Restauracion,
+                    $"Usuario '{usuario?.UserName}'");
             }
 
             return res;

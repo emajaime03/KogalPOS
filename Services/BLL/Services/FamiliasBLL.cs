@@ -2,6 +2,7 @@ using Services.DAL.Factories;
 using Services.Domain;
 using Services.Domain.BLL;
 using Services.Domain.Enums;
+using Services.Facade;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -119,6 +120,9 @@ namespace Services.BLL.Services
                 res.Familia = req.Familia;
                 res.Success = true;
                 res.Message = "Familia creada exitosamente";
+
+                BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Familias, E_AccionesBitacora.Alta,
+                    $"Familia '{req.Familia.Descripcion}'");
             }
 
             return res;
@@ -189,6 +193,9 @@ namespace Services.BLL.Services
                 res.Familia = req.Familia;
                 res.Success = true;
                 res.Message = "Familia modificada exitosamente";
+
+                BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Familias, E_AccionesBitacora.Modificacion,
+                    $"Familia '{req.Familia.Descripcion}'");
             }
 
             return res;
@@ -209,12 +216,17 @@ namespace Services.BLL.Services
 
             using (var context = ApplicationFactory.UnitOfWork.Create())
             {
+                var familia = context.Repositories.FamiliaRepository.GetById(req.Id);
+
                 // Eliminación lógica (cambiar estado a Inactivo)
                 context.Repositories.FamiliaRepository.Remove(req.Id);
                 context.SaveChanges();
 
                 res.Success = true;
                 res.Message = "Familia eliminada exitosamente";
+
+                BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Familias, E_AccionesBitacora.Baja,
+                    $"Familia '{familia?.Descripcion}'");
             }
 
             return res;
@@ -235,11 +247,16 @@ namespace Services.BLL.Services
 
             using (var context = ApplicationFactory.UnitOfWork.Create())
             {
+                var familia = context.Repositories.FamiliaRepository.GetById(req.Id);
+
                 context.Repositories.FamiliaRepository.Restore(req.Id);
                 context.SaveChanges();
 
                 res.Success = true;
                 res.Message = "Familia restaurada exitosamente";
+
+                BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Familias, E_AccionesBitacora.Restauracion,
+                    $"Familia '{familia?.Descripcion}'");
             }
 
             return res;

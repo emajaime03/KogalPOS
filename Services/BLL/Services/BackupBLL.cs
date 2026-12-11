@@ -3,6 +3,7 @@ using Services.DAL.Factories;
 using Services.DAL.Tools.Helpers;
 using Services.Domain;
 using Services.Domain.BLL;
+using Services.Domain.Enums;
 using Services.Facade;
 using Services.Facade.Extensions;
 using System;
@@ -90,13 +91,16 @@ namespace Services.BLL.Services
                         }
 
                         backupsRealizados++;
-                        LoggerService.WriteLog(new Log($"Backup de la base '{connSetting.Name}' realizado en: {fullPath}", sesion?.UsuarioLogin?.UserName ?? "Sistema", TraceLevel.Info));
+                        BitacoraService.Registrar(sesion, E_ModulosBitacora.CopiasSeguridad, E_AccionesBitacora.Backup,
+                            $"Backup de la base '{connSetting.Name}' realizado en: {fullPath}");
                     }
                     catch (Exception exDb)
                     {
                         string errorMsj = $"Falló {connSetting.Name}: {exDb.Message}";
                         errores.Add(errorMsj);
-                        LoggerService.WriteLog(new Log(errorMsj, sesion?.UsuarioLogin?.UserName ?? "Sistema", TraceLevel.Error));
+                        BitacoraService.Registrar(sesion, E_ModulosBitacora.CopiasSeguridad, E_AccionesBitacora.Backup,
+                            $"Falló el backup de la base '{connSetting.Name}': {exDb.Message}", TraceLevel.Error);
+                        exDb.Handle(this);
                     }
                 }
 
@@ -255,18 +259,14 @@ namespace Services.BLL.Services
                     }
 
                     res.BasesRestauradas.Add(backup.NombreBase);
-                    LoggerService.WriteLog(new Log(
-                        $"Restore de '{backup.NombreBase}' realizado desde: {backup.RutaArchivo}",
-                        usuario,
-                        TraceLevel.Warning));
+                    BitacoraService.Registrar(usuario, E_ModulosBitacora.CopiasSeguridad, E_AccionesBitacora.Restore,
+                        $"Restore de '{backup.NombreBase}' realizado desde: {backup.RutaArchivo}", TraceLevel.Warning);
                 }
                 catch (Exception ex)
                 {
                     res.BasesConError.Add($"{backup.NombreBase}: {ex.Message}");
-                    LoggerService.WriteLog(new Log(
-                        $"Falló el restore de '{backup.NombreBase}' desde {backup.RutaArchivo}: {ex.Message}",
-                        usuario,
-                        TraceLevel.Error));
+                    BitacoraService.Registrar(usuario, E_ModulosBitacora.CopiasSeguridad, E_AccionesBitacora.Restore,
+                        $"Falló el restore de '{backup.NombreBase}' desde {backup.RutaArchivo}: {ex.Message}", TraceLevel.Error);
                     ex.Handle(this);
                 }
             }

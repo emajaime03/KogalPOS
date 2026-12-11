@@ -10,6 +10,7 @@ namespace Services.Domain.Enums
     {
         #region ADMIN
         Admin = 1,
+        Bitacora = 2,
         #endregion
 
         #region COMPRAS

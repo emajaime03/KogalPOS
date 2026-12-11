@@ -24,14 +24,17 @@ namespace Services.DAL.Factories
 
         private int loggerPersistance = ApplicationSettings.Current.LoggerPersistance;
 
+        /// <summary>
+        /// Log técnico (errores y excepciones). Va siempre a archivo para poder registrarse
+        /// aunque la base no esté disponible. La actividad de los usuarios va a la bitácora
+        /// en base (BitacoraBLL).
+        /// </summary>
         public ILoggerRepository Logger()
         {
             switch (loggerPersistance)
             {
                 case (int)ELoggerPersistance.File:
                     return Implementations.PlainText.LoggerRepository.Current;
-                case (int)ELoggerPersistance.Sql:
-                    return Implementations.SqlServer.LoggerRepository.Current;
                 default:
                     return null;
             }
@@ -40,7 +43,6 @@ namespace Services.DAL.Factories
 
     internal enum ELoggerPersistance
     {
-        File,
-        Sql
+        File
     }
 }

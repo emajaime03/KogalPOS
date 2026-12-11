@@ -20,6 +20,7 @@ namespace Services.DAL.Implementations.SqlServer.UnitOfWork
         public IJoinRepository<Familia> FamiliaPatenteRepository { get; }
         public IPatenteRepository<Patente> PatenteRepository { get; }
         public ISystemRepository SystemRepository { get; }
+        public IBitacoraRepository BitacoraRepository { get; }
 
         public UnitOfWorkSqlServerRepository(SqlConnection context, SqlTransaction transaction)
         {
@@ -31,6 +32,7 @@ namespace Services.DAL.Implementations.SqlServer.UnitOfWork
             FamiliaPatenteRepository = new FamiliaPatenteRepository(context, transaction, this);
             PatenteRepository = new PatenteRepository(context, transaction, this);
             SystemRepository = new SystemRepository(context, transaction, this);
+            BitacoraRepository = new BitacoraRepository(context, transaction, this);
         }
     }
 }

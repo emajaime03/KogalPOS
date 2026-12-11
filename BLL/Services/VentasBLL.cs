@@ -4,6 +4,7 @@ using Domain.BLL;
 using Domain.DTOs;
 using Domain.Enums;
 using Services.Domain.Enums;
+using Services.Facade;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -231,6 +232,9 @@ namespace BLL.Services
                 res.NroDocumento = documento.NroDocumento;
                 res.Success = true;
                 res.Message = "Venta confirmada.";
+
+                BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Ventas, E_AccionesBitacora.Alta,
+                    $"Venta N° {venta.NroVenta} por ${venta.Total:N2} ({req.Cobro.TipoComprobante} N° {documento.NroDocumento}, {req.Cobro.FormaPago})");
             }
 
             return res;
@@ -304,6 +308,9 @@ namespace BLL.Services
 
                 res.Success = true;
                 res.Message = "Venta anulada. Se emitió la Nota de Crédito.";
+
+                BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Ventas, E_AccionesBitacora.Anulacion,
+                    $"Venta N° {venta.NroVenta} por ${venta.Total:N2}. Nota de crédito N° {notaCredito.NroDocumento}");
             }
 
             return res;

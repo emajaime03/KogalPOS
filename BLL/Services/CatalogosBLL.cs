@@ -2,6 +2,7 @@ using DAL.Factories;
 using Domain;
 using Domain.BLL;
 using Services.Domain.Enums;
+using Services.Facade;
 using System;
 using System.Collections.Generic;
 
@@ -79,6 +80,9 @@ namespace BLL.Services
                 res.Catalogo = req.Catalogo;
                 res.Success = true;
                 res.Message = "Catálogo creado exitosamente.";
+
+                BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Catalogos, E_AccionesBitacora.Alta,
+                    $"Catálogo '{req.Catalogo.Descripcion}'");
             }
 
             return res;
@@ -98,6 +102,9 @@ namespace BLL.Services
                 res.Catalogo = req.Catalogo;
                 res.Success = true;
                 res.Message = "Catálogo modificado exitosamente.";
+
+                BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Catalogos, E_AccionesBitacora.Modificacion,
+                    $"Catálogo '{req.Catalogo.Descripcion}'");
             }
 
             return res;
@@ -109,10 +116,15 @@ namespace BLL.Services
 
             using (var context = BusinessFactory.UnitOfWork.Create())
             {
+                var catalogo = context.Repositories.CatalogoRepository.GetById(req.Id);
+
                 context.Repositories.CatalogoRepository.Remove(req.Id);
                 context.SaveChanges();
                 res.Success = true;
                 res.Message = "Catálogo eliminado exitosamente.";
+
+                BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Catalogos, E_AccionesBitacora.Baja,
+                    $"Catálogo '{catalogo?.Descripcion}'");
             }
 
             return res;
@@ -124,10 +136,15 @@ namespace BLL.Services
 
             using (var context = BusinessFactory.UnitOfWork.Create())
             {
+                var catalogo = context.Repositories.CatalogoRepository.GetById(req.Id);
+
                 context.Repositories.CatalogoRepository.Restore(req.Id);
                 context.SaveChanges();
                 res.Success = true;
                 res.Message = "Catálogo restaurado exitosamente.";
+
+                BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Catalogos, E_AccionesBitacora.Restauracion,
+                    $"Catálogo '{catalogo?.Descripcion}'");
             }
 
             return res;

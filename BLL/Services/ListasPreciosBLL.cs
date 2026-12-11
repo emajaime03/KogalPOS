@@ -3,6 +3,7 @@ using Domain.BLL;
 using System.Collections.Generic;
 using System.Linq;
 using Services.Domain.Enums;
+using Services.Facade;
 using System;
 using DAL.Factories;
 using Domain;
@@ -166,6 +167,9 @@ namespace BLL.Services
                 res.ListaPrecio = req.ListaPrecio;
                 res.Success = true;
                 res.Message = "Lista de precios creada exitosamente.";
+
+                BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.ListasDePrecios, E_AccionesBitacora.Alta,
+                    $"Lista de precios '{dominio.Descripcion}'");
             }
 
             return res;
@@ -210,6 +214,9 @@ namespace BLL.Services
                 res.ListaPrecio = req.ListaPrecio;
                 res.Success = true;
                 res.Message = "Lista de precios modificada exitosamente.";
+
+                BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.ListasDePrecios, E_AccionesBitacora.Modificacion,
+                    $"Lista de precios '{dominio.Descripcion}'");
             }
 
             return res;
@@ -232,10 +239,15 @@ namespace BLL.Services
 
             using (var context = BusinessFactory.UnitOfWork.Create())
             {
+                var lista = context.Repositories.ListaPrecioRepository.GetById(req.Id);
+
                 context.Repositories.ListaPrecioRepository.Remove(req.Id);
                 context.SaveChanges();
                 res.Success = true;
                 res.Message = "Lista de precios eliminada exitosamente.";
+
+                BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.ListasDePrecios, E_AccionesBitacora.Baja,
+                    $"Lista de precios '{lista?.Descripcion}'");
             }
 
             return res;
@@ -247,10 +259,15 @@ namespace BLL.Services
 
             using (var context = BusinessFactory.UnitOfWork.Create())
             {
+                var lista = context.Repositories.ListaPrecioRepository.GetById(req.Id);
+
                 context.Repositories.ListaPrecioRepository.Restore(req.Id);
                 context.SaveChanges();
                 res.Success = true;
                 res.Message = "Lista de precios restaurada exitosamente.";
+
+                BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.ListasDePrecios, E_AccionesBitacora.Restauracion,
+                    $"Lista de precios '{lista?.Descripcion}'");
             }
 
             return res;

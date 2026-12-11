@@ -65,6 +65,7 @@ namespace UI.Principal
                 new MenuItemConfig { Patente = E_Patentes.Admin, CaptionKey = "Familias",           GetPage = () => rbpAdmin,   OnClick = () => FormulariosManager.Familias() },
                 new MenuItemConfig { Patente = E_Patentes.Admin, CaptionKey = "Usuarios",           GetPage = () => rbpAdmin,   OnClick = () => FormulariosManager.Usuarios() },
                 new MenuItemConfig { Patente = E_Patentes.Admin, CaptionKey = "Copias de Seguridad", GetPage = () => rbpAdmin,   OnClick = () => FormulariosManager.CopiasSeguridad() },
+                new MenuItemConfig { Patente = E_Patentes.Bitacora, CaptionKey = "Bitácora",       GetPage = () => rbpAdmin,   OnClick = () => FormulariosManager.Bitacora() },
 
                 // ── Compras ──
                 new MenuItemConfig { Patente = E_Patentes.Proveedores, CaptionKey = "Proveedores",  GetPage = () => rbpCompras, OnClick = () => FormulariosManager.Proveedores() },

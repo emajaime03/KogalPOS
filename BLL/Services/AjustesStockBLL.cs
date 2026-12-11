@@ -5,6 +5,8 @@ using System.Linq;
 using System;
 using DAL.Factories;
 using Domain;
+using Services.Domain.Enums;
+using Services.Facade;
 
 namespace BLL.Services
 {
@@ -133,6 +135,9 @@ namespace BLL.Services
                 res.Movimiento = req.Movimiento;
                 res.Success = true;
                 res.Message = "Ajuste de stock registrado exitosamente.";
+
+                BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.AjustesStock, E_AccionesBitacora.Alta,
+                    $"Ajuste de stock ({dominio.TipoMovimiento}) del {dominio.Fecha:dd/MM/yyyy HH:mm}, {dominio.Items.Count} artículo(s)");
             }
 
             return res;
@@ -144,10 +149,15 @@ namespace BLL.Services
 
             using (var context = BusinessFactory.UnitOfWork.Create())
             {
+                var movimiento = context.Repositories.MovimientoStockRepository.GetById(req.Id);
+
                 context.Repositories.MovimientoStockRepository.Remove(req.Id);
                 context.SaveChanges();
                 res.Success = true;
                 res.Message = "Ajuste de stock eliminado exitosamente.";
+
+                BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.AjustesStock, E_AccionesBitacora.Baja,
+                    $"Ajuste de stock ({movimiento?.TipoMovimiento}) del {movimiento?.Fecha:dd/MM/yyyy HH:mm}");
             }
 
             return res;
@@ -159,10 +169,15 @@ namespace BLL.Services
 
             using (var context = BusinessFactory.UnitOfWork.Create())
             {
+                var movimiento = context.Repositories.MovimientoStockRepository.GetById(req.Id);
+
                 context.Repositories.MovimientoStockRepository.Restore(req.Id);
                 context.SaveChanges();
                 res.Success = true;
                 res.Message = "Ajuste de stock restaurado exitosamente.";
+
+                BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.AjustesStock, E_AccionesBitacora.Restauracion,
+                    $"Ajuste de stock ({movimiento?.TipoMovimiento}) del {movimiento?.Fecha:dd/MM/yyyy HH:mm}");
             }
 
             return res;

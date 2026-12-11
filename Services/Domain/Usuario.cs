@@ -38,7 +38,11 @@ namespace Services.Domain
 
         public bool CheckPatente(E_Patentes patente)
         {
-            return GetPatentes().Any(p => p.DataKey == patente);
+            var patentes = GetPatentes();
+
+            // Admin tiene acceso total: no hace falta asignarle cada patente nueva.
+            return patentes.Any(p => p.DataKey == E_Patentes.Admin)
+                || patentes.Any(p => p.DataKey == patente);
         }
 
         public List<Patente> GetPatentes()

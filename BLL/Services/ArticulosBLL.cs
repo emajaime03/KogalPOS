@@ -2,6 +2,7 @@ using DAL.Factories;
 using Domain;
 using Domain.BLL;
 using Services.Domain.Enums;
+using Services.Facade;
 using Services.Facade.Extensions;
 using System;
 using System.Collections.Generic;
@@ -148,6 +149,9 @@ namespace BLL.Services
                     res.Articulo = req.Articulo;
                     res.Success = true;
                     res.Message = "Artículo creado exitosamente.";
+
+                    BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Articulos, E_AccionesBitacora.Alta,
+                        $"Artículo '{req.Articulo.Codigo} - {req.Articulo.Descripcion}'");
                 }
             }
             catch (Exception ex)
@@ -184,6 +188,9 @@ namespace BLL.Services
                     res.Articulo = req.Articulo;
                     res.Success = true;
                     res.Message = "Artículo modificado exitosamente.";
+
+                    BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Articulos, E_AccionesBitacora.Modificacion,
+                        $"Artículo '{req.Articulo.Codigo} - {req.Articulo.Descripcion}'");
                 }
             }
             catch (Exception ex)
@@ -202,10 +209,15 @@ namespace BLL.Services
 
             using (var context = BusinessFactory.UnitOfWork.Create())
             {
+                var articulo = context.Repositories.ArticuloRepository.GetById(req.Id);
+
                 context.Repositories.ArticuloRepository.Remove(req.Id);
                 context.SaveChanges();
                 res.Success = true;
                 res.Message = "Artículo eliminado exitosamente.";
+
+                BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Articulos, E_AccionesBitacora.Baja,
+                    $"Artículo '{articulo?.Codigo} - {articulo?.Descripcion}'");
             }
 
             return res;
@@ -242,6 +254,9 @@ namespace BLL.Services
                     context.SaveChanges();
                     res.Success = true;
                     res.Message = "Artículo restaurado exitosamente.";
+
+                    BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Articulos, E_AccionesBitacora.Restauracion,
+                        $"Artículo '{articulo.Codigo} - {articulo.Descripcion}'");
                 }
             }
             catch (Exception ex)

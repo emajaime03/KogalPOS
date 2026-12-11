@@ -2,6 +2,7 @@ using DAL.Factories;
 using Domain;
 using Domain.BLL;
 using Services.Domain.Enums;
+using Services.Facade;
 using Services.Facade.Extensions;
 using System;
 using System.Collections.Generic;
@@ -86,6 +87,9 @@ namespace BLL.Services
                     context.SaveChanges();
                     res.Success = true;
                     res.Message = "Proveedor creado exitosamente.";
+
+                    BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Proveedores, E_AccionesBitacora.Alta,
+                        $"Proveedor '{req.Proveedor.Descripcion}' (CUIT {req.Proveedor.Cuit})");
                 }
             }
             catch (Exception ex)
@@ -128,6 +132,9 @@ namespace BLL.Services
                     context.SaveChanges();
                     res.Success = true;
                     res.Message = "Proveedor modificado exitosamente.";
+
+                    BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Proveedores, E_AccionesBitacora.Modificacion,
+                        $"Proveedor '{req.Proveedor.Descripcion}' (CUIT {req.Proveedor.Cuit})");
                 }
             }
             catch (Exception ex)
@@ -146,10 +153,15 @@ namespace BLL.Services
 
             using (var context = BusinessFactory.UnitOfWork.Create())
             {
+                var proveedor = context.Repositories.ProveedorRepository.GetById(req.Id);
+
                 context.Repositories.ProveedorRepository.Remove(req.Id);
                 context.SaveChanges();
                 res.Success = true;
                 res.Message = "Proveedor eliminado exitosamente.";
+
+                BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Proveedores, E_AccionesBitacora.Baja,
+                    $"Proveedor '{proveedor?.Descripcion}' (CUIT {proveedor?.Cuit})");
             }
 
             return res;
@@ -186,6 +198,9 @@ namespace BLL.Services
                     context.SaveChanges();
                     res.Success = true;
                     res.Message = "Proveedor restaurado exitosamente.";
+
+                    BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Proveedores, E_AccionesBitacora.Restauracion,
+                        $"Proveedor '{proveedor.Descripcion}' (CUIT {proveedor.Cuit})");
                 }
             }
             catch (Exception ex)

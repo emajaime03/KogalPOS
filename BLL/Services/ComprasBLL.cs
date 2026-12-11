@@ -5,6 +5,8 @@ using Domain.BLL;
 using Domain.DTOs;
 using Domain.Enums;
 using Services.DAL.Contracts.UnitOfWork;
+using Services.Domain.Enums;
+using Services.Facade;
 using Services.Facade.Extensions;
 using System;
 using System.Collections.Generic;
@@ -145,6 +147,9 @@ namespace BLL.Services
                     res.Compra = req.Compra;
                     res.Success = true;
                     res.Message = "Compra creada exitosamente.";
+
+                    BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Compras, E_AccionesBitacora.Alta,
+                        $"Orden de compra N° {compra.NroCompra}, total ${compra.Total:N2}");
                 }
             }
             catch (Exception ex)
@@ -206,6 +211,9 @@ namespace BLL.Services
 
                     res.Success = true;
                     res.Message = "Compra modificada exitosamente.";
+
+                    BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Compras, E_AccionesBitacora.Modificacion,
+                        $"Orden de compra N° {compra.NroCompra}, total ${compra.Total:N2}");
                 }
             }
             catch (Exception ex)
@@ -248,6 +256,9 @@ namespace BLL.Services
 
                     res.Success = true;
                     res.Message = "Compra enviada exitosamente.";
+
+                    BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Compras, E_AccionesBitacora.Envio,
+                        $"Orden de compra N° {compra.NroCompra}");
                 }
             }
             catch (Exception ex)
@@ -297,6 +308,9 @@ namespace BLL.Services
 
                     res.Success = true;
                     res.Message = "Compra anulada exitosamente.";
+
+                    BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Compras, E_AccionesBitacora.Anulacion,
+                        $"Orden de compra N° {compra.NroCompra}");
                 }
             }
             catch (Exception ex)

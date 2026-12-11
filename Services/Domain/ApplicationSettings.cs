@@ -53,22 +53,6 @@ namespace Services.Domain
             }
         }
 
-        public string LoggerConnectionString
-        {
-            get
-            {
-                return ConfigurationManager.ConnectionStrings["LoggerConnectionString"].ToString();
-            }
-        }
-
-        public string LoggerDbName
-        {
-            get
-            {
-                return ConfigurationManager.ConnectionStrings["LoggerDbName"].ToString();
-            }
-        }
-
         public int LanguagePersistance
         {
             get

@@ -4,6 +4,7 @@ using Domain.BLL;
 using Domain.DTOs;
 using Domain.Enums;
 using Services.Domain.Enums;
+using Services.Facade;
 using Services.Facade.Extensions;
 using System;
 using System.Collections.Generic;
@@ -296,6 +297,9 @@ namespace BLL.Services
                     res.NroRecepcion = recepcion.NroRecepcion;
                     res.Success = true;
                     res.Message = "Recepción confirmada. Se actualizó el stock.";
+
+                    BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Recepciones, E_AccionesBitacora.Alta,
+                        $"Recepción N° {recepcion.NroRecepcion} de la orden de compra N° {compra.NroCompra}, {recepcion.Items.Count} artículo(s)");
                 }
             }
             catch (Exception ex)
@@ -348,6 +352,9 @@ namespace BLL.Services
 
                     res.Success = true;
                     res.Message = "Recepción anulada. Se revirtió el stock.";
+
+                    BitacoraService.Registrar(req.Sesion, E_ModulosBitacora.Recepciones, E_AccionesBitacora.Anulacion,
+                        $"Recepción N° {recepcion.NroRecepcion}");
                 }
             }
             catch (Exception ex)
