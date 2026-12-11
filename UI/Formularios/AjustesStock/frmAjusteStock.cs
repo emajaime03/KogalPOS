@@ -40,6 +40,10 @@ namespace UI.Formularios.AjustesStock
             btnAgregarFila.Click += BtnAgregarFila_Click;
             btnQuitarFila.Click += BtnQuitarFila_Click;
 
+            // Un ajuste no se modifica: GuardarDatos siempre inserta, así que "Modificar" crearía
+            // un ajuste nuevo y movería el stock dos veces. Para corregirlo se elimina y se carga otro.
+            MostrarBotonModificar = false;
+
             InicializarFormulario();
 
             ControlFactory.ConfigurarLayoutItem(this.lciTipoMovimiento, false);
