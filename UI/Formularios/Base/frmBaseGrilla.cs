@@ -190,6 +190,24 @@ namespace UI.Formularios.Base
         }
 
         /// <summary>
+        /// Agrega un botón a la barra de herramientas, a la izquierda de "Actualizar", con el mismo
+        /// tamaño y estilo que los de la barra.
+        /// </summary>
+        protected void AgregarBotonBarra(SimpleButton boton)
+        {
+            ButtonStyleHelper.AplicarEstiloOutlineSecundario(boton);
+            boton.ImageOptions.Location = ImageLocation.MiddleLeft;
+            boton.StyleController = layoutControl1;
+            layoutControl1.Controls.Add(boton);
+
+            var item = layoutControl1.Root.AddItem(string.Empty, boton, layoutControlItem5, DevExpress.XtraLayout.Utils.InsertType.Left);
+            item.TextVisible = false;
+            item.SizeConstraintsType = DevExpress.XtraLayout.SizeConstraintsType.Custom;
+            item.MinSize = layoutControlItem5.MinSize;
+            item.MaxSize = layoutControlItem5.MaxSize;
+        }
+
+        /// <summary>
         /// Refresca la grilla manualmente
         /// </summary>
         public void RefrescarGrilla()

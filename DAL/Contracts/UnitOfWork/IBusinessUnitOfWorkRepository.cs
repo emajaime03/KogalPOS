@@ -20,5 +20,6 @@ namespace DAL.Contracts.UnitOfWork
         IDocumentoRepository DocumentoRepository { get; }
         ICompraRepository CompraRepository { get; }
         IRecepcionRepository RecepcionRepository { get; }
+        IReportesRepository ReportesRepository { get; }
     }
 }

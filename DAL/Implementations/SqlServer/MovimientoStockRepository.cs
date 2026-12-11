@@ -126,28 +126,51 @@ namespace DAL.Implementations.SqlServer
         }
 
         /// <summary>
-        /// Eliminación lógica: cambia Estado a 0.
+        /// Eliminación lógica: cambia Estado a Inactivo y revierte el efecto del movimiento sobre
+        /// StockActual. Si el movimiento ya estaba inactivo no hace nada (no revierte dos veces).
         /// </summary>
         public void Remove(Guid id)
         {
-            string query = "UPDATE MovimientosStock SET Estado = @Estado WHERE IdMovimientoStock = @Id";
-            base.ExecuteNonQuery(query, CommandType.Text, new SqlParameter[]
-            {
-                new SqlParameter("@Id", id),
-                new SqlParameter("@Estado", (int)E_Estados.Inactivo)
-            });
+            CambiarEstado(id, E_Estados.Activo, E_Estados.Inactivo, "-");
         }
 
         /// <summary>
-        /// Restauración: cambia Estado a 1.
+        /// Restauración: cambia Estado a Activo y vuelve a aplicar el movimiento sobre StockActual.
+        /// Si el movimiento ya estaba activo no hace nada.
         /// </summary>
         public void Restore(Guid id)
         {
-            string query = "UPDATE MovimientosStock SET Estado = @Estado WHERE IdMovimientoStock = @Id";
+            CambiarEstado(id, E_Estados.Inactivo, E_Estados.Activo, "+");
+        }
+
+        /// <summary>
+        /// Aplica (+) o revierte (-) el movimiento sobre el stock de sus artículos y cambia su estado,
+        /// sólo si el movimiento está en el estado de origen. Las cantidades se agrupan por artículo
+        /// por si el mismo artículo aparece en más de un ítem.
+        /// </summary>
+        private void CambiarEstado(Guid id, E_Estados estadoOrigen, E_Estados estadoDestino, string signo)
+        {
+            string queryStock = $@"UPDATE a SET a.StockActual = a.StockActual {signo} x.Neto
+                                   FROM Articulos a
+                                   INNER JOIN (SELECT i.IdArticulo,
+                                                      SUM(CASE WHEN m.TipoMovimiento = @Alta THEN i.Cantidad ELSE -i.Cantidad END) AS Neto
+                                               FROM MovimientosItem i
+                                               INNER JOIN MovimientosStock m ON m.IdMovimientoStock = i.IdMovimientoStock
+                                               WHERE m.IdMovimientoStock = @Id AND m.Estado = @EstadoOrigen
+                                               GROUP BY i.IdArticulo) x ON x.IdArticulo = a.IdArticulo";
+            base.ExecuteNonQuery(queryStock, CommandType.Text, new SqlParameter[]
+            {
+                new SqlParameter("@Id", id),
+                new SqlParameter("@Alta", (int)E_TipoMovimientoStock.Alta),
+                new SqlParameter("@EstadoOrigen", (int)estadoOrigen)
+            });
+
+            string query = "UPDATE MovimientosStock SET Estado = @EstadoDestino WHERE IdMovimientoStock = @Id AND Estado = @EstadoOrigen";
             base.ExecuteNonQuery(query, CommandType.Text, new SqlParameter[]
             {
                 new SqlParameter("@Id", id),
-                new SqlParameter("@Estado", (int)E_Estados.Activo)
+                new SqlParameter("@EstadoOrigen", (int)estadoOrigen),
+                new SqlParameter("@EstadoDestino", (int)estadoDestino)
             });
         }
 

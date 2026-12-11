@@ -81,7 +81,14 @@ namespace UI.Principal
                 new MenuItemConfig { Patente = E_Patentes.PuntoDeVenta, CaptionKey = "Punto de Venta",  GetPage = () => rbpVentas, OnClick = () => FormulariosManager.PuntoDeVenta() },
                 new MenuItemConfig { Patente = E_Patentes.Ventas, CaptionKey = "Ventas",  GetPage = () => rbpVentas, OnClick = () => FormulariosManager.VentasHistorial() },
                 new MenuItemConfig { Patente = E_Patentes.Clientes, CaptionKey = "Clientes",  GetPage = () => rbpVentas, OnClick = () => FormulariosManager.Clientes() },
-                new MenuItemConfig { Patente = E_Patentes.ListasDePrecios, CaptionKey = "Listas de Precios",  GetPage = () => rbpVentas, OnClick = () => FormulariosManager.ListaPrecios() }
+                new MenuItemConfig { Patente = E_Patentes.ListasDePrecios, CaptionKey = "Listas de Precios",  GetPage = () => rbpVentas, OnClick = () => FormulariosManager.ListaPrecios() },
+
+                // ── Reportes ──
+                new MenuItemConfig { Patente = E_Patentes.ReporteVentas, CaptionKey = "Ventas por Período",  GetPage = () => rbpReportes, OnClick = () => FormulariosManager.ReporteVentas() },
+                new MenuItemConfig { Patente = E_Patentes.ReporteClientes, CaptionKey = "Ranking de Clientes",  GetPage = () => rbpReportes, OnClick = () => FormulariosManager.ReporteClientes() },
+                new MenuItemConfig { Patente = E_Patentes.ReporteProveedores, CaptionKey = "Compras por Proveedor",  GetPage = () => rbpReportes, OnClick = () => FormulariosManager.ReporteProveedores() },
+                new MenuItemConfig { Patente = E_Patentes.ReporteStock, CaptionKey = "Stock Actual",  GetPage = () => rbpReportes, OnClick = () => FormulariosManager.ReporteStock() },
+                new MenuItemConfig { Patente = E_Patentes.ReporteStock, CaptionKey = "Movimientos de Stock",  GetPage = () => rbpReportes, OnClick = () => FormulariosManager.ReporteMovimientosStock() }
             };
 
             return menuItems.ToArray();
@@ -96,6 +103,7 @@ namespace UI.Principal
             rbpCompras.Text = "Compras".Translate();
             rbpInventario.Text = "Inventario".Translate();
             rbpVentas.Text = "Ventas".Translate();
+            rbpReportes.Text = "Reportes".Translate();
 
             // Actualizar textos de la barra de estado
             if (lblIdioma != null) lblIdioma.Caption = "🌐 " + "Idioma".Translate() + ":";

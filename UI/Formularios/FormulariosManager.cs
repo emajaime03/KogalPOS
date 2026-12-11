@@ -14,6 +14,7 @@ using UI.Formularios.Catalogos;
 using UI.Formularios.Ventas;
 using UI.Formularios.Compras;
 using UI.Formularios.Recepciones;
+using UI.Formularios.Reportes;
 
 namespace UI.Formularios
 {
@@ -254,6 +255,43 @@ namespace UI.Formularios
             frmVentaVista frm = new frmVentaVista(frmPrincipal.Sesion, id);
             frm.MdiParent = frmPrincipal;
             frm.MaximizeBox = true;
+            frm.Show();
+        }
+        #endregion
+
+        #region "REPORTES"
+        public static void ReporteVentas()
+        {
+            frmReporteVentas frm = new frmReporteVentas(frmPrincipal.Sesion);
+            frm.MdiParent = frmPrincipal;
+            frm.Show();
+        }
+
+        public static void ReporteClientes()
+        {
+            frmReporteClientes frm = new frmReporteClientes(frmPrincipal.Sesion);
+            frm.MdiParent = frmPrincipal;
+            frm.Show();
+        }
+
+        public static void ReporteProveedores()
+        {
+            frmReporteProveedores frm = new frmReporteProveedores(frmPrincipal.Sesion);
+            frm.MdiParent = frmPrincipal;
+            frm.Show();
+        }
+
+        public static void ReporteStock()
+        {
+            frmReporteStock frm = new frmReporteStock(frmPrincipal.Sesion);
+            frm.MdiParent = frmPrincipal;
+            frm.Show();
+        }
+
+        public static void ReporteMovimientosStock()
+        {
+            frmReporteMovimientosStock frm = new frmReporteMovimientosStock(frmPrincipal.Sesion);
+            frm.MdiParent = frmPrincipal;
             frm.Show();
         }
         #endregion

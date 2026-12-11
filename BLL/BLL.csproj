@@ -51,6 +51,7 @@
     <Compile Include="Services\VentasBLL.cs" />
     <Compile Include="Services\ComprasBLL.cs" />
     <Compile Include="Services\RecepcionesBLL.cs" />
+    <Compile Include="Services\ReportesBLL.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\DAL\DAL.csproj">

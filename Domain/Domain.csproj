@@ -84,6 +84,12 @@
     <Compile Include="DTOs\RecepcionItemDTO.cs" />
     <Compile Include="BLL\ReqResCompras.cs" />
     <Compile Include="BLL\ReqResRecepciones.cs" />
+    <Compile Include="BLL\ReqResReportes.cs" />
+    <Compile Include="DTOs\Reportes\FilaReporteVentas.cs" />
+    <Compile Include="DTOs\Reportes\FilaRankingClientes.cs" />
+    <Compile Include="DTOs\Reportes\FilaReporteProveedores.cs" />
+    <Compile Include="DTOs\Reportes\FilaStockActual.cs" />
+    <Compile Include="DTOs\Reportes\FilaMovimientoStock.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

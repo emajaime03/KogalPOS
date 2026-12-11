@@ -104,7 +104,8 @@ namespace BLL.Services
                 IdMovimientoStock = Guid.NewGuid(),
                 Fecha = DateTime.Now,
                 TipoMovimiento = req.Movimiento.TipoMovimiento,
-                Estado = req.Movimiento.Estado
+                // Un ajuste nuevo siempre nace activo (el DTO del ABM no trae Estado).
+                Estado = E_Estados.Activo
             };
 
             foreach (var itemDto in req.Movimiento.Items)

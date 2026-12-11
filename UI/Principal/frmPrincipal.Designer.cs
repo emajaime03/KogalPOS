@@ -37,6 +37,7 @@ namespace UI.Principal
             this.rbpVentas = new DevExpress.XtraBars.Ribbon.RibbonPage();
             this.rbpCompras = new DevExpress.XtraBars.Ribbon.RibbonPage();
             this.rbpInventario = new DevExpress.XtraBars.Ribbon.RibbonPage();
+            this.rbpReportes = new DevExpress.XtraBars.Ribbon.RibbonPage();
             this.documentManager1 = new DevExpress.XtraBars.Docking2010.DocumentManager(this.components);
             this.tabbedView1 = new DevExpress.XtraBars.Docking2010.Views.Tabbed.TabbedView(this.components);
             ((System.ComponentModel.ISupportInitialize)(this.ribbon)).BeginInit();
@@ -66,6 +67,7 @@ namespace UI.Principal
             this.rbpVentas,
             this.rbpCompras,
             this.rbpInventario,
+            this.rbpReportes,
             this.rbpAdmin});
             this.ribbon.RibbonStyle = DevExpress.XtraBars.Ribbon.RibbonControlStyle.TabletOffice;
             this.ribbon.Size = new System.Drawing.Size(938, 121);
@@ -94,7 +96,13 @@ namespace UI.Principal
             this.rbpInventario.ImageOptions.SvgImage = ((DevExpress.Utils.Svg.SvgImage)(resources.GetObject("rbpInventario.ImageOptions.SvgImage")));
             this.rbpInventario.Name = "rbpInventario";
             this.rbpInventario.Text = "Inventario";
-            // 
+            //
+            // rbpReportes
+            //
+            this.rbpReportes.ImageOptions.SvgImage = ((DevExpress.Utils.Svg.SvgImage)(resources.GetObject("rbpReportes.ImageOptions.SvgImage")));
+            this.rbpReportes.Name = "rbpReportes";
+            this.rbpReportes.Text = "Reportes";
+            //
             // documentManager1
             // 
             this.documentManager1.MdiParent = this;
@@ -139,5 +147,6 @@ namespace UI.Principal
         private DevExpress.XtraBars.Ribbon.RibbonPage rbpCompras;
         private DevExpress.XtraBars.Ribbon.RibbonPage rbpInventario;
         private DevExpress.XtraBars.Ribbon.RibbonPage rbpVentas;
+        private DevExpress.XtraBars.Ribbon.RibbonPage rbpReportes;
     }
 }

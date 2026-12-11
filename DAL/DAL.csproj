@@ -73,6 +73,8 @@
     <Compile Include="Contracts\IRecepcionRepository.cs" />
     <Compile Include="Implementations\SqlServer\CompraRepository.cs" />
     <Compile Include="Implementations\SqlServer\RecepcionRepository.cs" />
+    <Compile Include="Contracts\IReportesRepository.cs" />
+    <Compile Include="Implementations\SqlServer\ReportesRepository.cs" />
     <Compile Include="Implementations\SqlServer\Mappers\CompraMapper.cs" />
     <Compile Include="Implementations\SqlServer\Mappers\CompraDetalleMapper.cs" />
     <Compile Include="Implementations\SqlServer\Mappers\RecepcionMapper.cs" />

@@ -31,5 +31,12 @@ namespace Services.Domain.Enums
         PuntoDeVenta = 62,
         Ventas = 63,
         #endregion
+
+        #region REPORTES
+        ReporteVentas = 80,
+        ReporteClientes = 81,
+        ReporteProveedores = 82,
+        ReporteStock = 83,
+        #endregion
     }
 }
