@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "PowerShell(sqlcmd -S EMA-PC -E -Q:*)",
+      "PowerShell(Get-Acl:*)",
+      "PowerShell(Get-CimInstance:*)",
+      "PowerShell(Test-Path:*)"
+    ]
+  }
+}
