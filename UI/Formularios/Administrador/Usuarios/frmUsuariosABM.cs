@@ -203,7 +203,7 @@ namespace UI.Formularios.Administrador.Usuarios
                     PatentesIds = patentesIds
                 }, this.Sesion);
 
-                return res.Success;
+                return InformarResultado(res);
             }
             else
             {
@@ -219,20 +219,20 @@ namespace UI.Formularios.Administrador.Usuarios
                     PatentesIds = patentesIds
                 }, this.Sesion);
 
-                return res.Success;
+                return InformarResultado(res);
             }
         }
 
         protected override bool EliminarRegistro()
         {
             var res = UsuarioBLL.Current.Eliminar(new ReqUsuarioEliminar(this.Sesion) { Id = Id }, this.Sesion);
-            return res.Success;
+            return InformarResultado(res);
         }
 
         protected override bool RestaurarRegistro()
         {
             var res = UsuarioBLL.Current.Restaurar(new ReqUsuarioRestaurar(this.Sesion) { Id = Id }, this.Sesion);
-            return res.Success;
+            return InformarResultado(res);
         }
 
         protected override void OnTipoPantallaCambiado(E_TipoPantalla tipoPantalla)

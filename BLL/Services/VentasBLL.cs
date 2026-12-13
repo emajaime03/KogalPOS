@@ -146,6 +146,13 @@ namespace BLL.Services
                 return res;
             }
 
+            if (req.Items.Any(i => i.PrecioUnitario <= 0))
+            {
+                res.Success = false;
+                res.Message = "Hay artículos sin precio en la lista seleccionada.";
+                return res;
+            }
+
             var idVenta = Guid.NewGuid();
             var venta = new Venta
             {

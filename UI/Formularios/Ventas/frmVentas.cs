@@ -618,6 +618,16 @@ namespace UI.Formularios.Ventas
                 return;
             }
 
+            // Un artículo sin precio en la lista elegida queda en $0: no se cobra hasta cambiar la lista o quitarlo.
+            if (CarritoBinding.Any(i => i.PrecioUnitario <= 0))
+            {
+                XtraMessageBox.Show(
+                    "Hay artículos sin precio en la lista seleccionada".Translate(),
+                    "Validación".Translate(),
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             // Validación de stock contra la BD (lado BLL), no contra el stock cacheado en el carrito.
             var cantidades = CarritoBinding
                 .GroupBy(i => i.IdArticulo)
